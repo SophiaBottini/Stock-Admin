@@ -40,7 +40,7 @@ export default function Appointments() {
               return (
                 <tr key={a.id}>
                   <td className="nowrap">{a.start}–{a.end}</td>
-                  <td><Link className="link" to={`/pacientes/${p.id}`}>{p.name}</Link></td>
+                  <td><Link className="link" to={`/demo/pacientes/${p.id}`}>{p.name}</Link></td>
                   <td className="nowrap">{doctorById(a.doctorId).name}</td>
                   <td>{a.mode === 'tele' ? `Teleconsulta · ${a.reason}` : a.reason}</td>
                   <td>{p.insurance}</td>

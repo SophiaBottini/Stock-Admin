@@ -4,6 +4,13 @@ Demo funcional (frontend) de un sistema para clínicas: agenda por profesional, 
 
 > "Alivia" es un nombre provisorio. Cambiarlo en `index.html`, `src/components/Layout.jsx` y el logo en `src/components/Icon.jsx`.
 
+## Direcciones
+- `/` — página de presentación para captar clínicas fundadoras.
+- `/demo` — el sistema de demostración.
+
+Antes de publicar, completá tu WhatsApp y mail en `src/config.js`. Sin WhatsApp, el formulario le muestra al visitante el texto para copiar.
+Las capturas de la presentación están en `public/` (`demo-hoy.png`, `demo-historia.png`); si cambia el diseño, volvé a sacarlas.
+
 ## Pantallas
 - **Hoy**: métricas del día, agenda por médico con la hora actual marcada, y la sala de espera ("Finalizar y llamar al siguiente").
 - **Turnos**: agenda completa + tabla filtrable; marcar llegada o ausente.

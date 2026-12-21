@@ -22,7 +22,7 @@ export function Labs() {
           <tbody>
             {state.labs.map((l) => (
               <tr key={l.id}>
-                <td><Link className="link" to={`/pacientes/${l.patientId}`}>{patient(l.patientId).name}</Link></td>
+                <td><Link className="link" to={`/demo/pacientes/${l.patientId}`}>{patient(l.patientId).name}</Link></td>
                 <td>{l.test}</td><td className="nowrap">{l.date}</td>
                 <td>{l.flag === '—' ? <span className="muted">—</span> : <span className={`chip chip-${tone[l.flag]}`}>{l.flag}</span>}</td>
                 <td><span className={`chip chip-${tone[l.status]}`}>{l.status}</span></td>
@@ -49,7 +49,7 @@ export function Pharmacy() {
             {state.prescriptions.map((r) => (
               <tr key={r.id}>
                 <td className="nowrap">{r.date}</td>
-                <td><Link className="link" to={`/pacientes/${r.patientId}`}>{patient(r.patientId).name}</Link></td>
+                <td><Link className="link" to={`/demo/pacientes/${r.patientId}`}>{patient(r.patientId).name}</Link></td>
                 <td><strong>{r.drug}</strong></td><td>{r.dose}</td><td className="nowrap">{doctorById(r.doctorId).name}</td>
                 <td><span className={`chip chip-${tone[r.status]}`}>{r.status}</span></td>
                 <td className="right">{r.status === 'Pendiente' && <button className="btn btn-sm" onClick={() => dispatch({ type: 'SET_RX_STATUS', id: r.id, status: 'Dispensada' })}>Dispensar</button>}</td>

@@ -8,6 +8,7 @@ import Appointments from './pages/Appointments.jsx';
 import Patients from './pages/Patients.jsx';
 import PatientRecord from './pages/PatientRecord.jsx';
 import { Billing, Labs, Pharmacy, Reports } from './pages/Admin.jsx';
+import Landing from './pages/Landing.jsx';
 import './styles.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -15,7 +16,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <StoreProvider>
       <BrowserRouter>
         <Routes>
-          <Route element={<Layout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/demo" element={<Layout />}>
             <Route index element={<Today />} />
             <Route path="turnos" element={<Appointments />} />
             <Route path="pacientes" element={<Patients />} />
@@ -26,6 +28,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="reportes" element={<Reports />} />
             <Route path="*" element={<Today />} />
           </Route>
+          <Route path="*" element={<Landing />} />
         </Routes>
       </BrowserRouter>
     </StoreProvider>

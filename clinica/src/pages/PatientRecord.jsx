@@ -126,7 +126,7 @@ export default function PatientRecord() {
   const { state } = useStore();
   const [rx, setRx] = useState(false);
   const p = state.patients.find((x) => x.id === id);
-  if (!p) return <div className="card pad">Paciente no encontrado. <Link to="/pacientes" className="link">Volver</Link></div>;
+  if (!p) return <div className="card pad">Paciente no encontrado. <Link to="/demo/pacientes" className="link">Volver</Link></div>;
 
   const age = ageOf(p.birth);
   const visits = state.appointments.filter((a) => a.patientId === p.id);
@@ -144,7 +144,7 @@ export default function PatientRecord() {
           <p className="muted">{today ? `Turno de hoy ${today.start} · ${doctor.room} · ${today.reason}` : 'Sin turno hoy'}{today?.status === 'in_progress' && ` · en consulta desde ${today.checkIn}`}</p>
         </div>
         <div className="row">
-          <Link className="btn" to="/turnos"><Icon name="history" size={15} /> Consultas anteriores</Link>
+          <Link className="btn" to="/demo/turnos"><Icon name="history" size={15} /> Consultas anteriores</Link>
           <button className="btn btn-dark" onClick={() => setRx(true)}><Icon name="edit" size={15} /> Escribir receta</button>
         </div>
       </div>
@@ -206,7 +206,7 @@ export default function PatientRecord() {
               )}
               {p.labs.length > 0 && (
                 <section className="card">
-                  <div className="card-head"><h3>Laboratorio · hoy</h3><div className="spacer" /><Link to="/laboratorio" className="link">Informe completo</Link></div>
+                  <div className="card-head"><h3>Laboratorio · hoy</h3><div className="spacer" /><Link to="/demo/laboratorio" className="link">Informe completo</Link></div>
                   {p.labs.map((l) => <LabBar key={l.name} lab={l} />)}
                 </section>
               )}

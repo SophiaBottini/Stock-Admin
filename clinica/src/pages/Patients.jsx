@@ -24,7 +24,7 @@ export default function Patients() {
           <thead><tr><th>Paciente</th><th>HC</th><th>Edad</th><th>Cobertura</th><th>Teléfono</th><th>Diagnósticos</th></tr></thead>
           <tbody>
             {rows.map((p) => (
-              <tr key={p.id} onClick={() => nav(`/pacientes/${p.id}`)}>
+              <tr key={p.id} onClick={() => nav(`/demo/pacientes/${p.id}`)}>
                 <td><span className="row"><Avatar text={initials(p.name)} size="sm" /> <strong>{p.name}</strong></span></td>
                 <td className="mono">{p.mrn}</td>
                 <td>{ageOf(p.birth).long}</td>

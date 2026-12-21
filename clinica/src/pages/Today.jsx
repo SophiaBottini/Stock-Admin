@@ -51,7 +51,7 @@ export default function Today() {
       </div>
 
       <div className="today-grid">
-        <Schedule action={<Link to="/turnos" className="link">Ver semana</Link>} />
+        <Schedule action={<Link to="/demo/turnos" className="link">Ver semana</Link>} />
         <Queue />
       </div>
       {checkIn && <CheckInModal onClose={() => setCheckIn(false)} />}

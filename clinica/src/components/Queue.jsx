@@ -28,7 +28,7 @@ export default function Queue() {
           <>
             <div className="ticket">{serving.ticket}</div>
             <div className="serving-row">
-              <Link to={`/pacientes/${servingP.id}`}>{servingP.name}</Link>
+              <Link to={`/demo/pacientes/${servingP.id}`}>{servingP.name}</Link>
               <span className="chip">desde {serving.checkIn}</span>
             </div>
           </>
@@ -49,7 +49,7 @@ export default function Queue() {
           return (
             <li key={a.id}>
               <span className="q-ticket">{a.ticket}</span>
-              <Link to={`/pacientes/${p.id}`} className="q-main">
+              <Link to={`/demo/pacientes/${p.id}`} className="q-main">
                 <strong>{p.name}{isChild(p) ? `, ${ageOf(p.birth).label}` : ''}</strong>
                 <small>{a.mode === 'tele' ? `Teleconsulta · ${a.start}` : `${a.reason} · ${p.insurance}`}{d.id !== me.id && ` · ${d.specialty}`}</small>
               </Link>

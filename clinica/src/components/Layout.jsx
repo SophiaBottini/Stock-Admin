@@ -7,15 +7,15 @@ import AppointmentModal from './AppointmentModal.jsx';
 
 const NAV = [
   { section: 'Clínica', items: [
-    { to: '/', icon: 'grid', label: 'Hoy', end: true },
-    { to: '/turnos', icon: 'calendar', label: 'Turnos' },
-    { to: '/pacientes', icon: 'record', label: 'Pacientes' },
-    { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs' },
-    { to: '/farmacia', icon: 'pill', label: 'Farmacia' },
+    { to: '/demo/demo', icon: 'grid', label: 'Hoy', end: true },
+    { to: '/demo/turnos', icon: 'calendar', label: 'Turnos' },
+    { to: '/demo/pacientes', icon: 'record', label: 'Pacientes' },
+    { to: '/demo/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs' },
+    { to: '/demo/farmacia', icon: 'pill', label: 'Farmacia' },
   ] },
   { section: 'Administración', items: [
-    { to: '/facturacion', icon: 'receipt', label: 'Facturación' },
-    { to: '/reportes', icon: 'chart', label: 'Reportes' },
+    { to: '/demo/facturacion', icon: 'receipt', label: 'Facturación' },
+    { to: '/demo/reportes', icon: 'chart', label: 'Reportes' },
   ] },
 ];
 
@@ -42,7 +42,7 @@ function Search() {
     return state.patients.filter((p) => [p.name, p.mrn, p.phone].some((f) => f.toLowerCase().includes(t))).slice(0, 6);
   }, [q, state.patients]);
 
-  const go = (p) => { nav(`/pacientes/${p.id}`); setQ(''); setOpen(false); ref.current?.blur(); };
+  const go = (p) => { nav(`/demo/pacientes/${p.id}`); setQ(''); setOpen(false); ref.current?.blur(); };
 
   return (
     <div className="search">
@@ -76,7 +76,7 @@ export default function Layout() {
   return (
     <div className={`shell ${menu ? 'menu-open' : ''}`}>
       <aside className="sidebar" onClick={() => setMenu(false)}>
-        <div className="brand"><Logo /> <span>Alivia</span></div>
+        <a href="/" className="brand"><Logo /> <span>Alivia</span></a>
         <button className="clinic-switch">
           <span className="clinic-icon"><Icon name="building" /></span>
           <span className="clinic-text"><strong>{CLINIC.name}</strong><small>{CLINIC.city}</small></span>

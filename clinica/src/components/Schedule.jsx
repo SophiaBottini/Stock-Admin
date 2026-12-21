@@ -54,7 +54,7 @@ export default function Schedule({ from = '08:00', to = '13:30', doctors = DOCTO
                         className={`appt tone-${tone} st-${a.status}`}
                         style={{ top, height: h }}
                         disabled={!p}
-                        onClick={() => p && nav(`/pacientes/${p.id}`)}
+                        onClick={() => p && nav(`/demo/pacientes/${p.id}`)}
                         title={p ? `${name} · ${a.start}–${a.end} · ${a.reason}` : a.reason}>
                         <strong>{name}{a.status === 'no_show' && <em> · ausente</em>}</strong>
                         {h > 34 && <small>{a.start}–{a.end} · {a.mode === 'tele' ? 'Teleconsulta' : a.mode === 'break' ? '' : a.reason}</small>}
