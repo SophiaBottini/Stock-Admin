@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { isConfigured } from '../lib/supabase.js';
 import Icon, { Logo } from '../components/Icon.jsx';
 import { CONTACT, PRICING } from '../config.js';
 import { money } from '../store.jsx';
@@ -100,6 +101,7 @@ export default function Landing() {
             <a href="#funciones">Funciones</a>
             <a href="#precio">Precio</a>
             <a href="#preguntas">Preguntas</a>
+            {isConfigured && <Link to="/ingresar" className="lp-login">Ingresar</Link>}
             <Link to="/demo" className="lp-btn lp-btn-sm">Ver demo</Link>
           </nav>
         </div>

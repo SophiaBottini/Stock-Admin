@@ -1,8 +1,8 @@
 import Modal from './Modal.jsx';
-import { doctorById, toMin, useStore } from '../store.jsx';
+import { toMin, useStore } from '../store.jsx';
 
 export default function CheckInModal({ onClose }) {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, doctorById } = useStore();
   const pending = state.appointments
     .filter((a) => a.status === 'booked' && a.mode === 'presencial')
     .sort((x, y) => toMin(x.start) - toMin(y.start));

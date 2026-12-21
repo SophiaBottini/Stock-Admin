@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Schedule from '../components/Schedule.jsx';
-import { DOCTORS } from '../data/seed.js';
-import { doctorById, toMin, useStore } from '../store.jsx';
+import { toMin, useStore } from '../store.jsx';
 import { STATUS, StatusChip } from './PatientRecord.jsx';
 
 export default function Appointments() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, base, doctorById, mode } = useStore();
+  const DOCTORS = state.doctors;
   const [doc, setDoc] = useState('all');
   const [status, setStatus] = useState('all');
   const doctors = doc === 'all' ? DOCTORS : DOCTORS.filter((d) => d.id === doc);
@@ -30,18 +30,20 @@ export default function Appointments() {
           </select>
         </div>
       </div>
-      <Schedule from="08:00" to="14:00" doctors={doctors} />
+      <Schedule from={mode === 'demo' ? '08:00' : undefined} to={mode === 'demo' ? '14:00' : undefined} doctors={doctors} />
       <section className="card table-card">
         <table className="table">
           <thead><tr><th>Hora</th><th>Paciente</th><th>Profesional</th><th>Motivo</th><th>Cobertura</th><th>Estado</th><th /></tr></thead>
           <tbody>
+            {!rows.length && <tr><td colSpan={7} className="muted empty-row">No hay turnos para mostrar. Cargá uno con «Nuevo turno».</td></tr>}
             {rows.map((a) => {
               const p = patient(a.patientId);
+              if (!p) return null;
               return (
                 <tr key={a.id}>
                   <td className="nowrap">{a.start}–{a.end}</td>
-                  <td><Link className="link" to={`/demo/pacientes/${p.id}`}>{p.name}</Link></td>
-                  <td className="nowrap">{doctorById(a.doctorId).name}</td>
+                  <td><Link className="link" to={`${base}/pacientes/${p.id}`}>{p.name}</Link></td>
+                  <td className="nowrap">{doctorById(a.doctorId)?.name || '—'}</td>
                   <td>{a.mode === 'tele' ? `Teleconsulta · ${a.reason}` : a.reason}</td>
                   <td>{p.insurance}</td>
                   <td><StatusChip status={a.status} /></td>

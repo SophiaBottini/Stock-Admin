@@ -1,12 +1,17 @@
 import { useNavigate } from 'react-router-dom';
-import { DOCTORS } from '../data/seed.js';
-import { ageOf, isChild, nowTime, toMin, toTime, useStore } from '../store.jsx';
+import { ageOf, isChild, nowTime, todayLabel, toMin, toTime, useStore } from '../store.jsx';
 import { Avatar } from './Layout.jsx';
 
 const PPM = 1.55; // píxeles por minuto
 
-export default function Schedule({ from = '08:00', to = '13:30', doctors = DOCTORS, title = 'Agenda', action }) {
-  const { state } = useStore();
+export default function Schedule({ from, to, doctors: only, title = 'Agenda', action }) {
+  const { state, base, mode } = useStore();
+  const doctors = only || state.doctors;
+  // Rango visible: de la demo, fijo; en la app, ajustado a los turnos del día
+  const mins = state.appointments.flatMap((a) => [toMin(a.start), toMin(a.end)]);
+  if (mode === 'app') mins.push(toMin(nowTime()), toMin(nowTime()) + 30);
+  from = from || toTime(Math.min(8 * 60, ...mins.map((m) => Math.floor(m / 60) * 60)));
+  to = to || toTime(Math.max(13 * 60 + 30, ...mins.map((m) => Math.ceil(m / 60) * 60)));
   const nav = useNavigate();
   const start = toMin(from);
   const end = toMin(to);
@@ -20,7 +25,7 @@ export default function Schedule({ from = '08:00', to = '13:30', doctors = DOCTO
     <section className="card schedule">
       <div className="card-head">
         <h2>{title}</h2>
-        <span className="pill">{new Date().toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+        <span className="pill">{todayLabel()}</span>
         <div className="spacer" />
         {action}
       </div>
@@ -54,7 +59,7 @@ export default function Schedule({ from = '08:00', to = '13:30', doctors = DOCTO
                         className={`appt tone-${tone} st-${a.status}`}
                         style={{ top, height: h }}
                         disabled={!p}
-                        onClick={() => p && nav(`/demo/pacientes/${p.id}`)}
+                        onClick={() => p && nav(`${base}/pacientes/${p.id}`)}
                         title={p ? `${name} · ${a.start}–${a.end} · ${a.reason}` : a.reason}>
                         <strong>{name}{a.status === 'no_show' && <em> · ausente</em>}</strong>
                         {h > 34 && <small>{a.start}–{a.end} · {a.mode === 'tele' ? 'Teleconsulta' : a.mode === 'break' ? '' : a.reason}</small>}

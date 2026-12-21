@@ -1,28 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import Icon, { Logo } from './Icon.jsx';
-import { CLINIC, DOCTORS } from '../data/seed.js';
+import { useAuth } from '../auth.jsx';
 import { ageOf, nowTime, todayLabel, useStore } from '../store.jsx';
 import AppointmentModal from './AppointmentModal.jsx';
 
+// show: qué roles ven cada sección ('all', 'clinical', 'admin', 'billing')
 const NAV = [
   { section: 'Clínica', items: [
-    { to: '/demo/demo', icon: 'grid', label: 'Hoy', end: true },
-    { to: '/demo/turnos', icon: 'calendar', label: 'Turnos' },
-    { to: '/demo/pacientes', icon: 'record', label: 'Pacientes' },
-    { to: '/demo/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs' },
-    { to: '/demo/farmacia', icon: 'pill', label: 'Farmacia' },
+    { to: '', icon: 'grid', label: 'Hoy', end: true },
+    { to: '/turnos', icon: 'calendar', label: 'Turnos' },
+    { to: '/pacientes', icon: 'record', label: 'Pacientes' },
+    { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs', show: 'clinical' },
+    { to: '/farmacia', icon: 'pill', label: 'Farmacia', show: 'clinical' },
   ] },
   { section: 'Administración', items: [
-    { to: '/demo/facturacion', icon: 'receipt', label: 'Facturación' },
-    { to: '/demo/reportes', icon: 'chart', label: 'Reportes' },
+    { to: '/facturacion', icon: 'receipt', label: 'Facturación', show: 'billing' },
+    { to: '/reportes', icon: 'chart', label: 'Reportes' },
+    { to: '/equipo', icon: 'usercheck', label: 'Equipo', show: 'admin' },
   ] },
 ];
 
 export const Avatar = ({ text, color = 'peach', size = 'md' }) => <span className={`avatar avatar-${color} avatar-${size}`}>{text}</span>;
 
 function Search() {
-  const { state } = useStore();
+  const { state, base } = useStore();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -42,7 +44,7 @@ function Search() {
     return state.patients.filter((p) => [p.name, p.mrn, p.phone].some((f) => f.toLowerCase().includes(t))).slice(0, 6);
   }, [q, state.patients]);
 
-  const go = (p) => { nav(`/demo/pacientes/${p.id}`); setQ(''); setOpen(false); ref.current?.blur(); };
+  const go = (p) => { nav(`${base}/pacientes/${p.id}`); setQ(''); setOpen(false); ref.current?.blur(); };
 
   return (
     <div className="search">
@@ -68,7 +70,8 @@ function Search() {
 }
 
 export default function Layout() {
-  const { state, me } = useStore();
+  const { state, me, base, mode, can, error, clearError } = useStore();
+  const auth = useAuth();
   const [newAppt, setNewAppt] = useState(false);
   const [menu, setMenu] = useState(false);
   const pendingLabs = state.labs.filter((l) => l.status === 'Listo').length;
@@ -76,35 +79,40 @@ export default function Layout() {
   return (
     <div className={`shell ${menu ? 'menu-open' : ''}`}>
       <aside className="sidebar" onClick={() => setMenu(false)}>
-        <NavLink to="/" className="brand"><Logo /> <span>Alivia</span></NavLink>
+        <NavLink to={mode === 'demo' ? '/' : base} className="brand"><Logo /> <span>Alivia</span></NavLink>
         <button className="clinic-switch">
           <span className="clinic-icon"><Icon name="building" /></span>
-          <span className="clinic-text"><strong>{CLINIC.name}</strong><small>{CLINIC.city}</small></span>
+          <span className="clinic-text"><strong>{state.clinic.name}</strong><small>{state.clinic.city || (mode === 'demo' ? 'Demo' : '')}</small></span>
           <Icon name="chevrons" size={14} />
         </button>
 
-        {NAV.map((s) => (
+        {NAV.map((s) => {
+          const items = s.items.filter((i) => !i.show || can[i.show]);
+          if (!items.length) return null;
+          return (
           <nav key={s.section}>
             <div className="nav-label">{s.section}</div>
-            {s.items.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} className="nav-item">
+            {items.map((i) => (
+              <NavLink key={i.to} to={base + i.to} end={i.end} className="nav-item">
                 <Icon name={i.icon} /> <span>{i.label}</span>
                 {i.badge === 'labs' && pendingLabs > 0 && <em className="badge">{pendingLabs}</em>}
               </NavLink>
             ))}
           </nav>
-        ))}
+          );
+        })}
 
         <div className="sidebar-spacer" />
         <div className="on-duty">
           <span className="small">De turno ahora</span>
-          <div className="stack">{DOCTORS.map((d) => <Avatar key={d.id} text={d.initials} color={d.color} />)}</div>
-          <strong>{DOCTORS.length} médicos · {CLINIC.nurses} enfermeros</strong>
-          <span className="small">Consultorios 1–3 abiertos hasta {CLINIC.closesAt}</span>
+          <div className="stack">{state.doctors.slice(0, 5).map((d) => <Avatar key={d.id} text={d.initials} color={d.color} />)}</div>
+          <strong>{state.doctors.length} {state.doctors.length === 1 ? 'profesional' : 'profesionales'}{state.clinic.nurses ? ` · ${state.clinic.nurses} enfermeros` : ''}</strong>
+          {state.clinic.closesAt && <span className="small">Abierto hasta {state.clinic.closesAt}</span>}
         </div>
         <div className="me">
           <Avatar text={me.initials} />
-          <div><strong>{me.name}</strong><small>{me.specialty}</small></div>
+          <div><strong>{me.name}</strong><small>{me.subtitle}</small></div>
+          {mode === 'app' && <button className="icon-btn sign-out" onClick={auth.signOut} aria-label="Cerrar sesión" title="Cerrar sesión"><Icon name="logout" /></button>}
         </div>
       </aside>
 
@@ -114,12 +122,14 @@ export default function Layout() {
           <Search />
           <div className="topbar-right">
             <span className="date"><Icon name="calendar" size={15} /> <strong>{todayLabel()}</strong> · {nowTime()}</span>
-            <button className="icon-btn" aria-label="Mensajes"><Icon name="chat" /></button>
-            <button className="icon-btn dot" aria-label="Notificaciones"><Icon name="bell" /></button>
+            {mode === 'demo' && <span className="demo-badge" title="Datos de ejemplo">Demo</span>}
             <button className="btn btn-primary" onClick={() => setNewAppt(true)}><Icon name="calendar" size={15} /> <span>Nuevo turno</span></button>
           </div>
         </header>
-        <main className="content"><Outlet /></main>
+        <main className="content">
+          {error && <div className="alert" role="alert"><Icon name="alert" size={16} /> <span>{error}</span><button className="link" onClick={clearError}>Cerrar</button></div>}
+          <Outlet />
+        </main>
       </div>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       {newAppt && <AppointmentModal onClose={() => setNewAppt(false)} />}

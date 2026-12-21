@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import Modal from '../components/Modal.jsx';
 import { Avatar } from '../components/Layout.jsx';
-import { ageOf, doctorById, fmtDate, initials, nowTime, toMin, useStore } from '../store.jsx';
+import { ageOf, fmtDate, initials, nowTime, toMin, uid, useStore } from '../store.jsx';
 
 function Vital({ icon, label, value, unit, status, tone }) {
   return (
@@ -98,14 +98,14 @@ function ConsultNote({ patientId }) {
 }
 
 function PrescriptionModal({ patient, onClose }) {
-  const { dispatch, me } = useStore();
+  const { dispatch, myDoctor } = useStore();
   const [drug, setDrug] = useState('');
   const [dose, setDose] = useState('');
   const allergyHit = patient.allergies.find((a) => drug.toLowerCase().includes(a.name.toLowerCase().slice(0, 5)) || (a.name === 'Penicilina' && /amoxi|ampi/i.test(drug)));
   const save = (e) => {
     e.preventDefault();
     if (!drug.trim()) return;
-    dispatch({ type: 'ADD_PRESCRIPTION', rx: { id: `rx${Date.now()}`, patientId: patient.id, doctorId: me.id, drug: drug.trim(), dose: dose.trim() || 'Según indicación', date: `Hoy ${nowTime()}`, status: 'Pendiente' } });
+    dispatch({ type: 'ADD_PRESCRIPTION', rx: { id: uid(), patientId: patient.id, doctorId: myDoctor?.id, drug: drug.trim(), dose: dose.trim() || 'Según indicación', date: `Hoy ${nowTime()}`, status: 'Pendiente' } });
     onClose();
   };
   return (
@@ -121,31 +121,92 @@ function PrescriptionModal({ patient, onClose }) {
   );
 }
 
+const lines = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean);
+const splitOn = (l, sep) => { const i = l.indexOf(sep); return i < 0 ? [l, ''] : [l.slice(0, i).trim(), l.slice(i + sep.length).trim()]; };
+const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
+const COLORS = ['blue', 'green', 'violet', 'amber'];
+
+function ClinicalModal({ patient, onClose }) {
+  const { dispatch } = useStore();
+  const v = patient.vitals || {};
+  const [f, setF] = useState({
+    blood: patient.blood || '',
+    conditions: patient.conditions.map((c) => (c.code ? `${c.name} · ${c.code}` : c.name)).join('\n'),
+    allergies: patient.allergies.map((a) => (a.detail ? `${a.name}: ${a.detail}` : a.name)).join('\n'),
+    meds: patient.meds.map((m) => (m.dose ? `${m.name} · ${m.dose}` : m.name)).join('\n'),
+    bp: v.bp || '', hr: v.hr ?? '', temp: v.temp ?? '', spo2: v.spo2 ?? '', weight: v.weight ?? '', height: v.height ?? '',
+  });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const save = (e) => {
+    e.preventDefault();
+    const weight = num(f.weight); const height = num(f.height);
+    const hasVitals = [f.bp, f.hr, f.temp, f.spo2, f.weight].some((x) => String(x).trim() !== '');
+    const data = {
+      blood: f.blood.trim() || null,
+      conditions: lines(f.conditions).map((l) => { const [name, code] = splitOn(l, '·'); return { name, code }; }),
+      allergies: lines(f.allergies).map((l) => { const [name, detail] = splitOn(l, ':'); return { name, detail }; }),
+      meds: lines(f.meds).map((l, i) => { const [name, dose] = splitOn(l, '·'); return { name, dose, color: COLORS[i % COLORS.length] }; }),
+      vitals: hasVitals ? {
+        bp: f.bp.trim() || '—', hr: num(f.hr) ?? '—', temp: num(f.temp) ?? '—', spo2: num(f.spo2) ?? '—', weight: weight ?? '—', height,
+        bmi: weight && height ? Math.round((weight / (height / 100) ** 2) * 10) / 10 : '—',
+      } : null,
+    };
+    dispatch({ type: 'SAVE_CLINICAL', patientId: patient.id, data });
+    onClose();
+  };
+  return (
+    <Modal title={`Datos clínicos · ${patient.name}`} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn btn-dark" form="clin-form">Guardar</button></>}>
+      <form id="clin-form" className="form" onSubmit={save}>
+        <label>Diagnósticos <small className="muted">(uno por línea · «Nombre · código»)</small><textarea rows={3} value={f.conditions} onChange={set('conditions')} placeholder="Diabetes tipo 2 · E11.9" /></label>
+        <label>Alergias <small className="muted">(una por línea · «Nombre: detalle»)</small><textarea rows={2} value={f.allergies} onChange={set('allergies')} placeholder="Penicilina: urticaria" /></label>
+        <label>Medicación actual <small className="muted">(una por línea · «Nombre · dosis»)</small><textarea rows={3} value={f.meds} onChange={set('meds')} placeholder="Metformina 850 mg · 2 veces al día" /></label>
+        <div className="form-grid">
+          <label>Grupo y factor<input value={f.blood} onChange={set('blood')} placeholder="0+" /></label>
+          <label>Presión<input value={f.bp} onChange={set('bp')} placeholder="120/80" /></label>
+          <label>Frec. cardíaca<input inputMode="numeric" value={f.hr} onChange={set('hr')} placeholder="72" /></label>
+          <label>Temperatura<input inputMode="decimal" value={f.temp} onChange={set('temp')} placeholder="36,5" /></label>
+          <label>SpO₂ %<input inputMode="numeric" value={f.spo2} onChange={set('spo2')} placeholder="98" /></label>
+          <label>Peso kg<input inputMode="decimal" value={f.weight} onChange={set('weight')} placeholder="70" /></label>
+          <label>Altura cm<input inputMode="numeric" value={f.height} onChange={set('height')} placeholder="165" /></label>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 export default function PatientRecord() {
   const { id } = useParams();
-  const { state } = useStore();
+  const { state, base, can, doctorById, loadRecord } = useStore();
   const [rx, setRx] = useState(false);
+  const [edit, setEdit] = useState(false);
   const p = state.patients.find((x) => x.id === id);
-  if (!p) return <div className="card pad">Paciente no encontrado. <Link to="/demo/pacientes" className="link">Volver</Link></div>;
+  const needsLoad = Boolean(p && can.clinical && !p.clinicalLoaded);
+  useEffect(() => { if (needsLoad) loadRecord(id); }, [id, needsLoad, loadRecord]);
+  if (!p) return <div className="card pad">Paciente no encontrado. <Link to={`${base}/pacientes`} className="link">Volver</Link></div>;
+  if (!can.clinical) return <PatientCard p={p} />;
+  if (!p.clinicalLoaded) return <div className="card pad muted">Abriendo historia clínica…</div>;
 
   const age = ageOf(p.birth);
   const visits = state.appointments.filter((a) => a.patientId === p.id);
   const today = visits[0];
   const doctor = today && doctorById(today.doctorId);
+  const history = p.history || [];
   const meds = [...p.meds, ...state.prescriptions.filter((r) => r.patientId === p.id && r.date.startsWith('Hoy')).map((r) => ({ name: r.drug, dose: r.dose, color: 'green', isNew: true }))];
   const drop = p.hba1c.length > 1 ? (p.hba1c[p.hba1c.length - 1].value - p.hba1c[0].value).toFixed(1).replace('.', ',') : null;
-  const bpHigh = p.vitals && Number(p.vitals.bp.split('/')[0]) >= 130;
+  const bpHigh = p.vitals && Number(String(p.vitals.bp).split('/')[0]) >= 130;
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Historia clínica</h1>
-          <p className="muted">{today ? `Turno de hoy ${today.start} · ${doctor.room} · ${today.reason}` : 'Sin turno hoy'}{today?.status === 'in_progress' && ` · en consulta desde ${today.checkIn}`}</p>
+          <p className="muted">{today ? `Turno de hoy ${today.start}${doctor?.room ? ` · ${doctor.room}` : ''} · ${today.reason}` : 'Sin turno hoy'}{today?.status === 'in_progress' && ` · en consulta desde ${today.checkIn}`}</p>
         </div>
         <div className="row">
-          <Link className="btn" to="/demo/turnos"><Icon name="history" size={15} /> Consultas anteriores</Link>
-          <button className="btn btn-dark" onClick={() => setRx(true)}><Icon name="edit" size={15} /> Escribir receta</button>
+          <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" size={15} /> Datos clínicos</button>
+          {base === '/demo' && <Link className="btn" to={`${base}/turnos`}><Icon name="history" size={15} /> Consultas anteriores</Link>}
+          <button className="btn btn-dark" onClick={() => setRx(true)} disabled={!state.doctors.length}><Icon name="pill" size={15} /> Escribir receta</button>
         </div>
       </div>
 
@@ -156,7 +217,7 @@ export default function PatientRecord() {
             <h2>{p.name}</h2>
             <p className="muted small">{p.sex === 'F' ? 'Mujer' : p.sex === 'M' ? 'Varón' : '—'} · {age.long} · nac. {fmtDate(p.birth)}</p>
             <div className="tags center">
-              <span className="chip chip-blue">{p.mrn}</span>
+              {p.mrn && <span className="chip chip-blue">{p.mrn}</span>}
               <span className="chip chip-violet">{p.insurance}</span>
               {p.blood && <span className="chip">{p.blood}</span>}
             </div>
@@ -164,9 +225,9 @@ export default function PatientRecord() {
               <dt>Diagnósticos</dt>
               <dd>{p.conditions.length ? p.conditions.map((c) => <div key={c.code}>{c.name} · {c.code}</div>) : <span className="muted">Sin registrar</span>}</dd>
               <dt>Última visita</dt><dd>{p.lastVisit ? fmtDate(p.lastVisit) : '—'}</dd>
-              <dt>Teléfono</dt><dd>{p.phone}</dd>
+              <dt>Teléfono</dt><dd>{p.phone || '—'}</dd>
             </dl>
-            {p.allergies.map((a) => (
+            {p.allergies.map((a) => a.name && (
               <div key={a.name} className="allergy"><Icon name="alert" size={15} /><div><strong>Alergia: {a.name}</strong><small>{a.detail}</small></div></div>
             ))}
           </section>
@@ -193,12 +254,12 @@ export default function PatientRecord() {
               <Vital icon="scale" label="IMC" value={String(p.vitals.bmi).replace('.', ',')} unit="" status={`${String(p.vitals.weight).replace('.', ',')} kg`} tone="amber" />
             </div>
           ) : (
-            <div className="card pad muted">Todavía no se cargaron signos vitales en esta visita.</div>
+            <div className="card pad muted">Todavía no se cargaron signos vitales. <button className="link" onClick={() => setEdit(true)}>Cargarlos</button></div>
           )}
 
-          {(p.hba1c.length > 0 || p.labs.length > 0) && (
+          {(p.hba1c.length > 1 || p.labs.length > 0) && (
             <div className="two-col">
-              {p.hba1c.length > 0 && (
+              {p.hba1c.length > 1 && (
                 <section className="card">
                   <div className="card-head"><h3>Evolución HbA1c</h3><div className="spacer" /><span className="chip chip-green">{drop} desde enero</span></div>
                   <TrendChart data={p.hba1c} />
@@ -206,7 +267,7 @@ export default function PatientRecord() {
               )}
               {p.labs.length > 0 && (
                 <section className="card">
-                  <div className="card-head"><h3>Laboratorio · hoy</h3><div className="spacer" /><Link to="/demo/laboratorio" className="link">Informe completo</Link></div>
+                  <div className="card-head"><h3>Laboratorio · hoy</h3><div className="spacer" /><Link to={`${base}/laboratorio`} className="link">Informe completo</Link></div>
                   {p.labs.map((l) => <LabBar key={l.name} lab={l} />)}
                 </section>
               )}
@@ -221,15 +282,54 @@ export default function PatientRecord() {
               <table className="table">
                 <tbody>
                   {visits.sort((x, y) => toMin(x.start) - toMin(y.start)).map((v) => (
-                    <tr key={v.id}><td>{v.start}–{v.end}</td><td>{doctorById(v.doctorId).name}</td><td>{v.reason}</td><td><StatusChip status={v.status} /></td></tr>
+                    <tr key={v.id}><td>{v.start}–{v.end}</td><td>{doctorById(v.doctorId)?.name || '—'}</td><td>{v.reason}</td><td><StatusChip status={v.status} /></td></tr>
                   ))}
                 </tbody>
               </table>
             </section>
           )}
+
+          {history.length > 0 && (
+            <section className="card card-pad">
+              <div className="card-head"><h3>Consultas anteriores</h3></div>
+              {history.map((h, i) => (
+                <div key={i} className="history-item">
+                  <strong>{fmtDate(h.day)}</strong>
+                  {SOAP.map(([k, label]) => h[k] && <p key={k}><span className="muted">{label}:</span> {h[k]}</p>)}
+                </div>
+              ))}
+            </section>
+          )}
         </div>
       </div>
+      {edit && <ClinicalModal patient={p} onClose={() => setEdit(false)} />}
       {rx && <PrescriptionModal patient={p} onClose={() => setRx(false)} />}
+    </>
+  );
+}
+
+// Vista para recepción y administración: solo datos de contacto y turnos, sin información clínica
+function PatientCard({ p }) {
+  const { state, doctorById } = useStore();
+  const visits = state.appointments.filter((a) => a.patientId === p.id).sort((x, y) => toMin(x.start) - toMin(y.start));
+  return (
+    <>
+      <div className="page-head"><div><h1>{p.name}</h1><p className="muted">Datos administrativos · la historia clínica solo la ven los médicos</p></div></div>
+      <section className="card card-pad patient-card">
+        <dl className="facts">
+          <dt>Historia clínica</dt><dd className="mono">{p.mrn || '…'}</dd>
+          <dt>Edad</dt><dd>{ageOf(p.birth).long} · nac. {fmtDate(p.birth)}</dd>
+          <dt>Cobertura</dt><dd>{p.insurance}</dd>
+          <dt>Teléfono</dt><dd>{p.phone || '—'}</dd>
+        </dl>
+        {visits.length > 0 && (
+          <table className="table">
+            <tbody>
+              {visits.map((v) => <tr key={v.id}><td>{v.start}–{v.end}</td><td>{doctorById(v.doctorId)?.name || '—'}</td><td>{v.reason}</td><td><StatusChip status={v.status} /></td></tr>)}
+            </tbody>
+          </table>
+        )}
+      </section>
     </>
   );
 }
@@ -237,4 +337,4 @@ export default function PatientRecord() {
 export const STATUS = {
   done: ['Atendido', 'green'], in_progress: ['En consulta', 'blue'], waiting: ['En espera', 'amber'], booked: ['Reservado', ''], no_show: ['Ausente', 'red'],
 };
-export const StatusChip = ({ status }) => <span className={`chip chip-${STATUS[status][1]}`}>{STATUS[status][0]}</span>;
+export const StatusChip = ({ status }) => { const [l, t] = STATUS[status] || [status, '']; return <span className={`chip chip-${t}`}>{l}</span>; };

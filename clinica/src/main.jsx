@@ -1,41 +1,60 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { StoreProvider } from './store.jsx';
+import { DemoStoreProvider } from './store.jsx';
+import { AuthProvider, RequireClinic } from './auth.jsx';
+import { RemoteStoreProvider } from './remoteStore.jsx';
 import Layout from './components/Layout.jsx';
 import Today from './pages/Today.jsx';
 import Appointments from './pages/Appointments.jsx';
 import Patients from './pages/Patients.jsx';
 import PatientRecord from './pages/PatientRecord.jsx';
 import { Billing, Labs, Pharmacy, Reports } from './pages/Admin.jsx';
+import Team from './pages/Team.jsx';
 import Landing from './pages/Landing.jsx';
+import { Forgot, Login, NewPassword, Onboarding, Signup } from './pages/Auth.jsx';
 import './styles.css';
 
 // Build para compartir la demo como página única (VITE_SHARE=1): rutas con # y la demo como inicio.
 const SHARE = import.meta.env.VITE_SHARE === '1';
 const Router = SHARE ? HashRouter : BrowserRouter;
 
+// Las pantallas son las mismas en la demo (datos de ejemplo en el navegador) y en la app real (servidor)
+const screens = [
+  <Route key="i" index element={<Today />} />,
+  <Route key="t" path="turnos" element={<Appointments />} />,
+  <Route key="p" path="pacientes" element={<Patients />} />,
+  <Route key="h" path="pacientes/:id" element={<PatientRecord />} />,
+  <Route key="l" path="laboratorio" element={<Labs />} />,
+  <Route key="f" path="farmacia" element={<Pharmacy />} />,
+  <Route key="b" path="facturacion" element={<Billing />} />,
+  <Route key="r" path="reportes" element={<Reports />} />,
+];
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <StoreProvider>
+    <AuthProvider>
       <Router>
         <Routes>
           <Route path="/" element={SHARE ? <Navigate to="/demo" replace /> : <Landing />} />
           <Route path="/presentacion" element={<Landing />} />
-          <Route path="/demo" element={<Layout />}>
-            <Route index element={<Today />} />
-            <Route path="turnos" element={<Appointments />} />
-            <Route path="pacientes" element={<Patients />} />
-            <Route path="pacientes/:id" element={<PatientRecord />} />
-            <Route path="laboratorio" element={<Labs />} />
-            <Route path="farmacia" element={<Pharmacy />} />
-            <Route path="facturacion" element={<Billing />} />
-            <Route path="reportes" element={<Reports />} />
+          <Route path="/demo" element={<DemoStoreProvider><Layout /></DemoStoreProvider>}>
+            {screens}
             <Route path="*" element={<Today />} />
+          </Route>
+          <Route path="/ingresar" element={<Login />} />
+          <Route path="/registro" element={<Signup />} />
+          <Route path="/recuperar" element={<Forgot />} />
+          <Route path="/nueva-clave" element={<NewPassword />} />
+          <Route path="/bienvenida" element={<Onboarding />} />
+          <Route path="/app" element={<RequireClinic><RemoteStoreProvider><Layout /></RemoteStoreProvider></RequireClinic>}>
+            {screens}
+            <Route path="equipo" element={<Team />} />
+            <Route path="*" element={<Navigate to="/app" replace />} />
           </Route>
           <Route path="*" element={<Landing />} />
         </Routes>
       </Router>
-    </StoreProvider>
+    </AuthProvider>
   </React.StrictMode>,
 );

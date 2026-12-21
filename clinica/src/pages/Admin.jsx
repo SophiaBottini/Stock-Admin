@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom';
-import { DOCTORS, PRICES } from '../data/seed.js';
-import { doctorById, money, useStore } from '../store.jsx';
+import { PRICES } from '../data/seed.js';
+import { money, useStore } from '../store.jsx';
 import { Stat } from './Today.jsx';
 
 const tone = { 'Fuera de rango': 'red', Revisar: 'amber', Normal: 'green', Pendiente: 'amber', Dispensada: 'green', Listo: 'blue', 'En proceso': '', Revisado: 'green' };
 
 function usePatient() {
   const { state } = useStore();
-  return (id) => state.patients.find((p) => p.id === id);
+  return (id) => state.patients.find((p) => p.id === id) || { name: '—', insurance: '' };
 }
 
 export function Labs() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, base, doctorById } = useStore();
   const patient = usePatient();
   return (
     <>
@@ -20,11 +20,12 @@ export function Labs() {
         <table className="table">
           <thead><tr><th>Paciente</th><th>Estudio</th><th>Recibido</th><th>Resultado</th><th>Estado</th><th /></tr></thead>
           <tbody>
+            {!state.labs.length && <tr><td colSpan={6} className="muted empty-row">Todavía no hay estudios cargados.</td></tr>}
             {state.labs.map((l) => (
               <tr key={l.id}>
-                <td><Link className="link" to={`/demo/pacientes/${l.patientId}`}>{patient(l.patientId).name}</Link></td>
+                <td><Link className="link" to={`${base}/pacientes/${l.patientId}`}>{patient(l.patientId).name}</Link></td>
                 <td>{l.test}</td><td className="nowrap">{l.date}</td>
-                <td>{l.flag === '—' ? <span className="muted">—</span> : <span className={`chip chip-${tone[l.flag]}`}>{l.flag}</span>}</td>
+                <td>{l.flag === '—' ? <span className="muted">—</span> : <span className={`chip chip-${tone[l.flag] || ''}`}>{l.flag}</span>}</td>
                 <td><span className={`chip chip-${tone[l.status]}`}>{l.status}</span></td>
                 <td className="right">{l.status === 'Listo' && <button className="btn btn-sm" onClick={() => dispatch({ type: 'REVIEW_LAB', id: l.id })}>Marcar revisado</button>}</td>
               </tr>
@@ -37,7 +38,7 @@ export function Labs() {
 }
 
 export function Pharmacy() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, base, doctorById } = useStore();
   const patient = usePatient();
   return (
     <>
@@ -46,11 +47,12 @@ export function Pharmacy() {
         <table className="table">
           <thead><tr><th>Emitida</th><th>Paciente</th><th>Medicamento</th><th>Indicación</th><th>Profesional</th><th>Estado</th><th /></tr></thead>
           <tbody>
+            {!state.prescriptions.length && <tr><td colSpan={7} className="muted empty-row">Todavía no hay recetas. Se emiten desde la historia clínica.</td></tr>}
             {state.prescriptions.map((r) => (
               <tr key={r.id}>
                 <td className="nowrap">{r.date}</td>
-                <td><Link className="link" to={`/demo/pacientes/${r.patientId}`}>{patient(r.patientId).name}</Link></td>
-                <td><strong>{r.drug}</strong></td><td>{r.dose}</td><td className="nowrap">{doctorById(r.doctorId).name}</td>
+                <td><Link className="link" to={`${base}/pacientes/${r.patientId}`}>{patient(r.patientId).name}</Link></td>
+                <td><strong>{r.drug}</strong></td><td>{r.dose}</td><td className="nowrap">{doctorById(r.doctorId)?.name || '—'}</td>
                 <td><span className={`chip chip-${tone[r.status]}`}>{r.status}</span></td>
                 <td className="right">{r.status === 'Pendiente' && <button className="btn btn-sm" onClick={() => dispatch({ type: 'SET_RX_STATUS', id: r.id, status: 'Dispensada' })}>Dispensar</button>}</td>
               </tr>
@@ -63,7 +65,7 @@ export function Pharmacy() {
 }
 
 export function Billing() {
-  const { state } = useStore();
+  const { state, doctorById } = useStore();
   const patient = usePatient();
   const done = state.appointments.filter((a) => a.status === 'done' || a.status === 'in_progress');
   const rows = done.map((a) => {
@@ -87,7 +89,7 @@ export function Billing() {
           <tbody>
             {rows.map(({ a, p, total, covered, copay }) => (
               <tr key={a.id}>
-                <td>{a.start}</td><td>{p.name}</td><td>{p.insurance}</td><td>{a.mode === 'tele' ? 'Teleconsulta' : 'Consulta'} · {doctorById(a.doctorId).specialty}</td>
+                <td>{a.start}</td><td>{p.name}</td><td>{p.insurance}</td><td>{a.mode === 'tele' ? 'Teleconsulta' : 'Consulta'} · {doctorById(a.doctorId)?.specialty || ''}</td>
                 <td className="right">{money(total)}</td><td className="right">{money(covered)}</td><td className="right">{money(copay)}</td>
               </tr>
             ))}
@@ -100,14 +102,15 @@ export function Billing() {
 
 export function Reports() {
   const { state } = useStore();
+  const DOCTORS = state.doctors;
   const appts = state.appointments.filter((a) => a.mode !== 'break');
   const byDoc = DOCTORS.map((d) => {
     const mine = appts.filter((a) => a.doctorId === d.id);
     return { d, total: mine.length, done: mine.filter((a) => a.status === 'done').length, noShow: mine.filter((a) => a.status === 'no_show').length };
   });
-  const max = Math.max(...byDoc.map((r) => r.total));
+  const max = Math.max(1, ...byDoc.map((r) => r.total));
   const byIns = Object.entries(appts.reduce((m, a) => {
-    const ins = state.patients.find((p) => p.id === a.patientId).insurance.split(' ')[0];
+    const ins = (state.patients.find((p) => p.id === a.patientId)?.insurance || 'Sin dato').split(' ')[0] || 'Sin dato';
     m[ins] = (m[ins] || 0) + 1; return m;
   }, {})).sort((x, y) => y[1] - x[1]);
   return (
@@ -126,6 +129,7 @@ export function Reports() {
         </section>
         <section className="card">
           <div className="card-head"><h3>Pacientes por cobertura</h3></div>
+          {!byIns.length && <p className="muted small">Todavía no hay turnos hoy.</p>}
           {byIns.map(([ins, n]) => (
             <div key={ins} className="bar-row">
               <span>{ins}</span>
