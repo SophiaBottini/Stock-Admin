@@ -118,7 +118,7 @@ export default function Landing() {
             <p className="lp-fine">{PRICING.founderSpots} lugares para clínicas fundadoras, con 50 % de descuento durante un año.</p>
           </div>
           <Link to="/demo" className="lp-shot" aria-label="Abrir la demo">
-            <img src="/demo-hoy.png" alt="Pantalla Hoy de Alivia: métricas del día, agenda de tres médicos y sala de espera" width="1440" height="900" />
+            <img src={`${import.meta.env.BASE_URL}demo-hoy.png`} alt="Pantalla Hoy de Alivia: métricas del día, agenda de tres médicos y sala de espera" width="1440" height="900" />
           </Link>
         </div>
       </section>
@@ -146,7 +146,7 @@ export default function Landing() {
             <Link to="/demo/pacientes/p1" className="lp-btn">Ver una historia clínica <Icon name="arrowright" size={16} /></Link>
           </div>
           <Link to="/demo/pacientes/p1" className="lp-shot lp-shot-flat" aria-label="Abrir la historia clínica de ejemplo">
-            <img src="/demo-historia.png" alt="Historia clínica en Alivia con signos vitales, evolución de HbA1c, laboratorio y nota de consulta" width="1440" height="900" loading="lazy" />
+            <img src={`${import.meta.env.BASE_URL}demo-historia.png`} alt="Historia clínica en Alivia con signos vitales, evolución de HbA1c, laboratorio y nota de consulta" width="1440" height="900" loading="lazy" />
           </Link>
         </div>
       </section>

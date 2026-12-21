@@ -76,7 +76,7 @@ export default function Layout() {
   return (
     <div className={`shell ${menu ? 'menu-open' : ''}`}>
       <aside className="sidebar" onClick={() => setMenu(false)}>
-        <a href="/" className="brand"><Logo /> <span>Alivia</span></a>
+        <NavLink to="/" className="brand"><Logo /> <span>Alivia</span></NavLink>
         <button className="clinic-switch">
           <span className="clinic-icon"><Icon name="building" /></span>
           <span className="clinic-text"><strong>{CLINIC.name}</strong><small>{CLINIC.city}</small></span>
