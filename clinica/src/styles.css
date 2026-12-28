@@ -426,3 +426,20 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   .auth-card { padding: 22px; border-radius: 16px; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Recordatorios ---------- */
+.stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.seg button { border: 0; background: none; height: 28px; padding: 0 12px; border-radius: 7px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+.seg button.active { background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+.reminder-settings { margin-bottom: 16px; }
+.reminder-settings > p { margin: 0; }
+.reminder-settings .form { margin-top: 14px; max-width: 640px; }
+.wa-preview { background: #e7f8ee; border-radius: 12px; padding: 10px 14px; }
+.wa-preview p { margin: 4px 0 0; font-size: 13.5px; color: #1d3b2a; }
+.cell-sub { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.error-text { color: var(--red-ink); max-width: 220px; white-space: normal; }
+.row-off td { opacity: .55; }
+.row-off td:last-child { opacity: 1; }
+a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+@media (max-width: 900px) { .stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

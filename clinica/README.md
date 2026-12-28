@@ -61,9 +61,38 @@ Cada vez que alguien abre o modifica una historia clínica queda registrado en `
 - Probá las reglas de seguridad contra un proyecto **de prueba** (no el real): `SUPABASE_URL=... SUPABASE_ANON_KEY=... node supabase/test-security.mjs`. Necesita la confirmación de mail desactivada en ese proyecto de prueba.
 - Inscribí la base de datos de pacientes ante la AAIP (Ley 25.326) y firmá con cada clínica un acuerdo de tratamiento de datos.
 
+## Recordatorios por WhatsApp
+
+Pantalla **Recordatorios** (`/app/recordatorios`): turnos de mañana (o del día que elijas) con el estado de cada aviso y la respuesta del paciente. Los turnos de otros días se dan desde «Nuevo turno», eligiendo la fecha.
+
+- **Manual (funciona ya, sin trámites):** el botón *WhatsApp* abre WhatsApp con el mensaje armado para el celular del paciente. Recepción lo manda desde el WhatsApp de la clínica y lo marca como enviado. También se puede marcar *Confirmó* / *Canceló* si avisan por teléfono.
+- **Automático:** Alivia manda una plantilla aprobada por Meta X horas antes del turno (se configura por clínica), con botones *Confirmo* / *No puedo ir*. Si el paciente cancela, el turno se libera en la agenda. Si escribe *BAJA*, no recibe más mensajes.
+
+### Activar el envío automático (una vez, para todas las clínicas)
+1. Ejecutá `supabase/recordatorios.sql` en el SQL Editor (después de `schema.sql`).
+2. En [Meta for Developers](https://developers.facebook.com) creá una app de tipo *Business*, agregá **WhatsApp** y registrá un número propio de Alivia (no puede estar usándose en la app de WhatsApp). Verificá la empresa en el Business Manager.
+3. En WhatsApp Manager creá la plantilla **`recordatorio_turno`**, categoría **Utilidad**, idioma **Español (ARG)**:
+   - Cuerpo: `Hola {{1}}, te recordamos tu turno en {{2}} el {{3}} a las {{4}} con {{5}}. ¿Nos confirmás si venís?`
+   - Pie: `Respondé BAJA para no recibir más recordatorios.`
+   - Botones de respuesta rápida: `Sí, confirmo` y `No puedo ir`.
+4. Publicá las funciones con la [CLI de Supabase](https://supabase.com/docs/guides/cli) desde la carpeta `clinica`:
+   ```bash
+   supabase link --project-ref TU-PROYECTO
+   supabase secrets set CRON_SECRET=una-clave-larga WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=... \
+     WHATSAPP_APP_SECRET=... WHATSAPP_VERIFY_TOKEN=otra-clave-larga
+   supabase functions deploy enviar-recordatorios
+   supabase functions deploy whatsapp-webhook
+   ```
+   El token tiene que ser de un *usuario del sistema* (no vence), con permiso `whatsapp_business_messaging`.
+5. En la app de Meta → WhatsApp → Configuración, poné como webhook `https://TU-PROYECTO.supabase.co/functions/v1/whatsapp-webhook` con tu `WHATSAPP_VERIFY_TOKEN` y suscribite a `messages`.
+6. Programá el envío cada 15 minutos con el bloque `cron.schedule` que está al final de `supabase/recordatorios.sql`.
+7. Cada clínica activa el envío automático en Recordatorios → Configurar.
+
+**Costo:** Meta cobra cada recordatorio entregado en Argentina como mensaje de *utilidad*: USD 0,026 (tarifa vigente desde octubre de 2026). Una clínica con 5 profesionales y unos 400 turnos por semana son unos 1.700 mensajes por mes, cerca de USD 45. Conviene incluir un cupo en el abono (por ejemplo 300 recordatorios por profesional) y cobrar aparte el excedente.
+
 ## Pendiente para venderlo como producto
 1. ~~Servidor y base de datos con varias clínicas~~ ✔
 2. ~~Inicio de sesión con roles (médico, recepción, administración)~~ ✔
-3. Recordatorios de turno por WhatsApp y turnos online para pacientes.
+3. ~~Recordatorios de turno por WhatsApp~~ ✔ (falta: turnos online para pacientes).
 4. Receta electrónica válida según la normativa vigente y facturación electrónica (AFIP/ARCA).
 5. Seguridad de datos de salud: cifrado, copias de seguridad, registro de accesos y cumplimiento de la Ley 25.326 de datos personales.

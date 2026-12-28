@@ -11,6 +11,7 @@ const NAV = [
     { to: '', icon: 'grid', label: 'Hoy', end: true },
     { to: '/turnos', icon: 'calendar', label: 'Turnos' },
     { to: '/pacientes', icon: 'record', label: 'Pacientes' },
+    { to: '/recordatorios', icon: 'chat', label: 'Recordatorios' },
     { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs', show: 'clinical' },
     { to: '/farmacia', icon: 'pill', label: 'Farmacia', show: 'clinical' },
   ] },

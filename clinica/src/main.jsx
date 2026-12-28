@@ -11,6 +11,7 @@ import Patients from './pages/Patients.jsx';
 import PatientRecord from './pages/PatientRecord.jsx';
 import { Billing, Labs, Pharmacy, Reports } from './pages/Admin.jsx';
 import Team from './pages/Team.jsx';
+import Reminders from './pages/Reminders.jsx';
 import Landing from './pages/Landing.jsx';
 import { Forgot, Login, NewPassword, Onboarding, Signup } from './pages/Auth.jsx';
 import './styles.css';
@@ -25,6 +26,7 @@ const screens = [
   <Route key="t" path="turnos" element={<Appointments />} />,
   <Route key="p" path="pacientes" element={<Patients />} />,
   <Route key="h" path="pacientes/:id" element={<PatientRecord />} />,
+  <Route key="w" path="recordatorios" element={<Reminders />} />,
   <Route key="l" path="laboratorio" element={<Labs />} />,
   <Route key="f" path="farmacia" element={<Pharmacy />} />,
   <Route key="b" path="facturacion" element={<Billing />} />,

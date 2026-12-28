@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
-import { APPOINTMENTS, CLINIC, CURRENT_DOCTOR_ID, DOCTORS, LAB_ORDERS, NOTES, PATIENTS, PRESCRIPTIONS } from './data/seed.js';
+import { APPOINTMENTS, CLINIC, CURRENT_DOCTOR_ID, DOCTORS, LAB_ORDERS, NOTES, PATIENTS, PRESCRIPTIONS, UPCOMING } from './data/seed.js';
 
-const KEY = 'alivia-demo-v2';
+const KEY = 'alivia-demo-v3';
 
 // ---------- Reloj ----------
 // La demo usa un reloj fijo (la agenda de ejemplo está armada alrededor de las 10:24).
@@ -13,6 +13,14 @@ export const useRealClock = (on, tz) => { realClock = on; clockTz = tz; };
 
 export const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 export const toTime = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+// Fecha de hoy (AAAA-MM-DD) en la zona de la clínica; addDays(hoy, 1) = mañana
+export const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: realClock ? clockTz : undefined }).format(new Date());
+export const addDays = (iso, n) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
 export const nowTime = () => {
   if (!realClock) return DEMO_CLOCK;
   return new Intl.DateTimeFormat('en-GB', { timeZone: clockTz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
@@ -30,6 +38,10 @@ export const nextTicket = (state, doctorId) => {
 
 export function reducer(state, action) {
   const upd = (id, fn) => state.appointments.map((a) => (a.id === id ? fn(a) : a));
+  const updBoth = (id, fn) => ({
+    appointments: state.appointments.map((a) => (a.id === id ? fn(a) : a)),
+    upcoming: (state.upcoming || []).map((a) => (a.id === id ? fn(a) : a)),
+  });
   switch (action.type) {
     case 'LOAD':
       return { ...state, ...action.data };
@@ -38,7 +50,24 @@ export function reducer(state, action) {
     case 'MERGE_PATIENT':
       return { ...state, patients: state.patients.map((p) => (p.id === action.id ? { ...p, ...action.data } : p)) };
     case 'ADD_APPOINTMENT':
+      // Un turno de otro día no va a la agenda de hoy
+      if (action.appt.day && action.appt.day !== todayISO()) return { ...state, upcoming: [...(state.upcoming || []), action.appt] };
       return { ...state, appointments: [...state.appointments, action.appt] };
+    case 'SET_REMINDER':
+      return { ...state, ...updBoth(action.id, (a) => ({ ...a, reminder: action.reminder, reminderError: null })) };
+    case 'SET_CONFIRMATION':
+      return {
+        ...state,
+        ...updBoth(action.id, (a) => ({
+          ...a,
+          confirmation: action.value,
+          status: action.value === 'cancelled' && a.status === 'booked' ? 'cancelled' : action.value !== 'cancelled' && a.status === 'cancelled' ? 'booked' : a.status,
+        })),
+      };
+    case 'UPDATE_PATIENT':
+      return { ...state, patients: state.patients.map((p) => (p.id === action.id ? { ...p, ...action.data } : p)) };
+    case 'SAVE_CLINIC':
+      return { ...state, clinic: { ...state.clinic, ...action.data } };
     case 'CHECK_IN':
       return {
         ...state,
@@ -84,20 +113,24 @@ const demoInitial = () => ({
   doctors: DOCTORS,
   patients: PATIENTS.map((p) => ({ ...p, clinicalLoaded: true })),
   appointments: APPOINTMENTS,
+  upcoming: UPCOMING.map((a) => ({ ...a, day: addDays(todayISO(), 1) })),
   notes: NOTES,
   prescriptions: PRESCRIPTIONS,
   labs: LAB_ORDERS,
 });
 
 export function DemoStoreProvider({ children }) {
+  useRealClock(false); // la demo siempre usa el reloj fijo
   const [state, dispatch] = useReducer(reducer, null, () => {
     try {
       const saved = localStorage.getItem(KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const st = JSON.parse(saved);
+        if (st.upcomingFor === todayISO()) return st;
+      }
     } catch { /* sin almacenamiento disponible */ }
-    return demoInitial();
+    return { ...demoInitial(), upcomingFor: todayISO() };
   });
-  useRealClock(false); // la demo siempre usa el reloj fijo
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignorar */ }
   }, [state]);
@@ -109,6 +142,7 @@ export function DemoStoreProvider({ children }) {
     doctorById: (id) => state.doctors.find((d) => d.id === id),
     can: { clinical: true, admin: false, billing: true },
     loadRecord: async () => {},
+    loadDay: async () => {},
   };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

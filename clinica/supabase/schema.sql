@@ -208,6 +208,10 @@ create or replace function public.audit_write() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare j jsonb := to_jsonb(case when tg_op = 'DELETE' then old else new end);
 begin
+  -- Si se está dando de baja la clínica entera no hay dónde registrar (y el registro se borra con ella)
+  if tg_op = 'DELETE' and not exists (select 1 from public.clinics where id = (j ->> 'clinic_id')::uuid) then
+    return null;
+  end if;
   insert into public.audit_log (clinic_id, user_id, action, table_name, record_id, patient_id)
   values (
     (j ->> 'clinic_id')::uuid, auth.uid(), lower(tg_op), tg_table_name,

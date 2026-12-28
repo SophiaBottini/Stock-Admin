@@ -6,6 +6,11 @@ export const CLINIC = {
   city: 'CABA',
   closesAt: '21:00',
   nurses: 2,
+  address: 'Av. Santa Fe 3200, CABA',
+  phone: '11 4822-1100',
+  remindersAuto: true,
+  reminderHours: 24,
+  reminderText: 'Hola {paciente}, te recordamos tu turno en {clinica} el {fecha} a las {hora} con {profesional}. {direccion}¿Nos confirmás si venís? Respondé SÍ o NO.',
 };
 
 export const DOCTORS = [
@@ -131,3 +136,19 @@ export const LAB_ORDERS = [
 ];
 
 export const PRICES = { presencial: 18000, tele: 12000 };
+
+// Turnos de mañana para la pantalla Recordatorios (la fecha se calcula al abrir la demo)
+export const UPCOMING = [
+  a('u1', 'd1', 'p4', '08:00', '08:30', 'Control de presión', 'booked', { reminder: 'read', confirmation: 'confirmed' }),
+  a('u2', 'd1', 'p8', '08:30', '09:00', 'Control', 'booked', { reminder: 'read', confirmation: 'confirmed' }),
+  a('u3', 'd1', 'p16', '09:00', '09:30', 'Resultados de análisis', 'booked', { reminder: 'delivered' }),
+  a('u4', 'd1', 'p19', '09:30', '10:00', 'Dolor lumbar', 'cancelled', { reminder: 'read', confirmation: 'cancelled' }),
+  a('u5', 'd1', 'p6', '10:00', '10:30', 'Chequeo anual', 'booked', { reminder: 'manual' }),
+  a('u6', 'd2', 'p9', '08:30', '09:00', 'Control de niño sano', 'booked', { reminder: 'read', confirmation: 'confirmed' }),
+  a('u7', 'd2', 'p12', '09:00', '09:30', 'Vacunación', 'booked', { reminder: 'sent' }),
+  a('u8', 'd2', 'p14', '09:30', '10:00', 'Fiebre', 'booked', { reminder: 'failed', reminderError: 'El número no tiene WhatsApp.' }),
+  a('u9', 'd2', 'p11', '10:30', '11:00', 'Control', 'booked', { reminder: null }),
+  a('u10', 'd3', 'p15', '11:00', '11:30', 'Acné', 'booked', { reminder: 'read', confirmation: 'confirmed' }),
+  a('u11', 'd3', 'p17', '11:30', '12:00', 'Control de lunares', 'booked', { reminder: 'delivered' }),
+  a('u12', 'd3', 'p18', '12:00', '12:30', 'Dermatitis', 'booked', { reminder: null }),
+];

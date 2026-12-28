@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import Modal from './Modal.jsx';
-import { nowTime, toMin, toTime, uid, useStore } from '../store.jsx';
+import { addDays, nowTime, todayISO, toMin, toTime, uid, useStore } from '../store.jsx';
 
 const INSURANCES = ['Particular', 'OSDE 210', 'OSDE 310', 'Swiss Medical', 'Galeno', 'Medifé', 'PAMI', 'IOMA'];
 
 export default function AppointmentModal({ onClose, preset = {} }) {
   const { state, dispatch, myDoctor, mode } = useStore();
+  const today = todayISO();
   const nextSlot = mode === 'demo' ? '13:30' : toTime(Math.min(23 * 60, Math.ceil((toMin(nowTime()) + 1) / 15) * 15));
   const [f, setF] = useState({
+    day: preset.day || today,
     patientId: preset.patientId || '', newName: '', newBirth: '', newSex: 'F', newInsurance: 'Particular', newPhone: '',
     doctorId: preset.doctorId || myDoctor?.id || state.doctors[0]?.id || '', start: preset.start || nextSlot, duration: 30, reason: '', mode: 'presencial',
   });
@@ -23,7 +25,9 @@ export default function AppointmentModal({ onClose, preset = {} }) {
     if (!/^\d{2}:\d{2}$/.test(f.start)) return setError('Hora inválida.');
     const s = toMin(f.start); const en = s + Number(f.duration);
     if (en > 24 * 60) return setError('El turno tiene que terminar antes de la medianoche.');
-    const clash = state.appointments.find((a) => a.doctorId === f.doctorId && a.status !== 'no_show' && a.status !== 'cancelled' && toMin(a.start) < en && s < toMin(a.end));
+    if (f.day < today) return setError('No se pueden dar turnos en días que ya pasaron.');
+    const sameDay = f.day === today ? state.appointments : (state.upcoming || []).filter((a) => a.day === f.day);
+    const clash = sameDay.find((a) => a.doctorId === f.doctorId && a.status !== 'no_show' && a.status !== 'cancelled' && toMin(a.start) < en && s < toMin(a.end));
     if (clash) return setError(`Se superpone con un turno de ${clash.start} a ${clash.end}.`);
 
     let patientId = f.patientId;
@@ -35,7 +39,7 @@ export default function AppointmentModal({ onClose, preset = {} }) {
       } });
     }
     dispatch({ type: 'ADD_APPOINTMENT', appt: {
-      id: uid(), doctorId: f.doctorId, patientId, start: f.start, end: toTime(en),
+      id: uid(), day: f.day, doctorId: f.doctorId, patientId, start: f.start, end: toTime(en),
       reason: f.reason.trim() || 'Consulta', status: 'booked', mode: f.mode, checkIn: null, ticket: null,
     } });
     onClose();
@@ -58,7 +62,7 @@ export default function AppointmentModal({ onClose, preset = {} }) {
             <label>Fecha de nacimiento<input type="date" value={f.newBirth} max={new Date().toLocaleDateString('en-CA')} onChange={set('newBirth')} /></label>
             <label>Sexo<select value={f.newSex} onChange={set('newSex')}><option value="F">Femenino</option><option value="M">Masculino</option><option value="X">X / otro</option></select></label>
             <label>Obra social<select value={f.newInsurance} onChange={set('newInsurance')}>{INSURANCES.map((i) => <option key={i}>{i}</option>)}</select></label>
-            <label>Teléfono<input value={f.newPhone} onChange={set('newPhone')} placeholder="11 5555-0000" /></label>
+            <label>Celular (WhatsApp)<input type="tel" value={f.newPhone} onChange={set('newPhone')} placeholder="11 5555-0000" /></label>
           </div>
         )}
         <div className="form-grid">
@@ -68,12 +72,14 @@ export default function AppointmentModal({ onClose, preset = {} }) {
           <label>Modalidad
             <select value={f.mode} onChange={set('mode')}><option value="presencial">Presencial</option><option value="tele">Teleconsulta</option></select>
           </label>
+          <label>Día<input type="date" min={today} max={addDays(today, 365)} value={f.day} onChange={(e) => setF({ ...f, day: e.target.value, start: e.target.value === today ? f.start : (f.start < '08:00' ? '09:00' : f.start) })} /></label>
           <label>Hora<input type="time" step="300" value={f.start} onChange={set('start')} /></label>
           <label>Duración
             <select value={f.duration} onChange={set('duration')}>{[15, 20, 30, 40, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select>
           </label>
         </div>
         <label>Motivo<input value={f.reason} onChange={set('reason')} placeholder="Ej.: control, fiebre, vacunación" /></label>
+        {f.day !== today && <p className="muted small">Le llega un recordatorio por WhatsApp antes del turno (ver Recordatorios).</p>}
         {error && <p className="error">{error}</p>}
       </form>
     </Modal>

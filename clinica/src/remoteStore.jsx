@@ -17,14 +17,20 @@ const stamp = (iso, tz) => {
 const mapDoctor = (r) => ({ id: r.id, name: r.name, initials: initials(r.name), specialty: r.specialty, room: r.room, color: r.color, prefix: r.prefix });
 const mapPatient = (r) => ({
   id: r.id, name: r.name, sex: r.sex, birth: r.birth, insurance: r.insurance, phone: r.phone, mrn: r.mrn,
+  remindersOff: !!r.reminders_off,
   blood: null, conditions: [], allergies: [], meds: [], vitals: null, hba1c: [], labs: [], lastVisit: null, clinicalLoaded: false,
 });
 const mapAppt = (r) => ({
-  id: r.id, doctorId: r.professional_id, patientId: r.patient_id, start: hhmm(r.start_time), end: hhmm(r.end_time),
+  id: r.id, day: r.day, doctorId: r.professional_id, patientId: r.patient_id, start: hhmm(r.start_time), end: hhmm(r.end_time),
   reason: r.reason, status: r.status, mode: r.mode, checkIn: hhmm(r.check_in), ticket: r.ticket,
+  reminder: r.reminder, reminderError: r.reminder_error, confirmation: r.confirmation,
+});
+const mapClinic = (c) => ({
+  id: c.id, name: c.name, city: c.city, address: c.address || '', phone: c.phone || '',
+  remindersAuto: !!c.reminders_auto, reminderHours: c.reminder_hours || 24, reminderText: c.reminder_text || '',
 });
 
-const EMPTY = { clinic: null, doctors: [], patients: [], appointments: [], notes: {}, prescriptions: [], labs: [] };
+const EMPTY = { clinic: null, doctors: [], patients: [], appointments: [], upcoming: [], notes: {}, prescriptions: [], labs: [] };
 
 export function RemoteStoreProvider({ children }) {
   const { membership, user, signOut } = useAuth();
@@ -32,7 +38,8 @@ export function RemoteStoreProvider({ children }) {
   const tz = clinic.timezone;
   const clinicId = clinic.id;
   const clinical = membership.role === 'medico';
-  const [state, local] = useReducer(reducer, { ...EMPTY, clinic: { name: clinic.name, city: clinic.city } });
+  const [state, local] = useReducer(reducer, { ...EMPTY, clinic: mapClinic(clinic) });
+  const viewDay = useRef(null); // día que está mirando la pantalla Recordatorios
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [, tick] = useState(0);
@@ -48,6 +55,16 @@ export function RemoteStoreProvider({ children }) {
     if (e) throw e;
     local({ type: 'LOAD', data: { appointments: data.map(mapAppt) } });
   }, [clinicId, tz]);
+
+  // Turnos de un día cualquiera (para Recordatorios), incluidos los cancelados
+  const loadDay = useCallback(async (day) => {
+    viewDay.current = day || null;
+    if (!day) return;
+    const { data, error: e } = await supabase.from('appointments').select('*')
+      .eq('clinic_id', clinicId).eq('day', day).neq('mode', 'break').order('start_time');
+    if (e) throw e;
+    if (viewDay.current === day) local({ type: 'LOAD', data: { upcoming: data.map(mapAppt) } });
+  }, [clinicId]);
 
   const loadAll = useCallback(async () => {
     const reqs = [
@@ -79,11 +96,18 @@ export function RemoteStoreProvider({ children }) {
   // Cambios en vivo de la agenda (otra computadora registra una llegada, etc.) y respaldo cada 30 s
   useEffect(() => {
     const ch = supabase.channel(`turnos-${clinicId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: `clinic_id=eq.${clinicId}` }, () => { loadAppointments().catch(() => {}); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: `clinic_id=eq.${clinicId}` }, () => {
+        loadAppointments().catch(() => {});
+        if (viewDay.current) loadDay(viewDay.current).catch(() => {});
+      })
       .subscribe();
-    const poll = setInterval(() => { loadAppointments().catch(() => {}); tick((n) => n + 1); }, 30000);
+    const poll = setInterval(() => {
+      loadAppointments().catch(() => {});
+      if (viewDay.current) loadDay(viewDay.current).catch(() => {});
+      tick((n) => n + 1);
+    }, 30000);
     return () => { supabase.removeChannel(ch); clearInterval(poll); };
-  }, [clinicId, loadAppointments]);
+  }, [clinicId, loadAppointments, loadDay]);
 
   // Cierre de sesión por inactividad
   useEffect(() => {
@@ -112,9 +136,10 @@ export function RemoteStoreProvider({ children }) {
       case 'ADD_APPOINTMENT': {
         const x = a.appt;
         must(await supabase.from('appointments').insert({
-          id: x.id, clinic_id: clinicId, professional_id: x.doctorId, patient_id: x.patientId, day: todayIn(tz),
+          id: x.id, clinic_id: clinicId, professional_id: x.doctorId, patient_id: x.patientId, day: x.day || todayIn(tz),
           start_time: x.start, end_time: x.end, reason: x.reason, mode: x.mode, created_by: user.id,
         }));
+        if (x.day && x.day !== todayIn(tz)) return viewDay.current === x.day ? loadDay(x.day) : undefined;
         return loadAppointments();
       }
       case 'CHECK_IN':
@@ -144,6 +169,25 @@ export function RemoteStoreProvider({ children }) {
       case 'SET_RX_STATUS':
         must(await supabase.from('prescriptions').update({ status: a.status }).eq('id', a.id));
         return undefined;
+      case 'SET_REMINDER':
+        must(await supabase.rpc('mark_reminder_manual', { appt: a.id, body: a.body || '' }));
+        return undefined;
+      case 'SET_CONFIRMATION':
+        must(await supabase.rpc('set_confirmation', { appt: a.id, value: a.value }));
+        return loadAppointments();
+      case 'UPDATE_PATIENT': {
+        const d = a.data;
+        if ('remindersOff' in d) must(await supabase.rpc('set_reminders_off', { pid: a.id, off: d.remindersOff }));
+        if ('phone' in d) must(await supabase.from('patients').update({ phone: d.phone }).eq('id', a.id));
+        return undefined;
+      }
+      case 'SAVE_CLINIC': {
+        const d = a.data;
+        must(await supabase.from('clinics').update({
+          address: d.address, phone: d.phone, reminders_auto: d.remindersAuto, reminder_hours: d.reminderHours, reminder_text: d.reminderText,
+        }).eq('id', clinicId));
+        return undefined;
+      }
       case 'REVIEW_LAB':
         must(await supabase.from('lab_orders').update({ status: 'Revisado' }).eq('id', a.id));
         return undefined;
@@ -186,8 +230,8 @@ export function RemoteStoreProvider({ children }) {
     myDoctor,
     doctorById: (id) => state.doctors.find((d) => d.id === id),
     can: { clinical, admin: membership.is_admin, billing: false },
-    loadRecord, error, clearError: () => setError(''), reload: loadAll, ready,
-  }), [state, dispatch, name, roleLabel, user.email, myDoctor, clinical, membership.is_admin, loadRecord, error, loadAll, ready]);
+    loadRecord, loadDay, error, clearError: () => setError(''), reload: loadAll, ready,
+  }), [state, dispatch, name, roleLabel, user.email, myDoctor, clinical, membership.is_admin, loadRecord, loadDay, error, loadAll, ready]);
 
   if (!ready) return <div className="auth-screen"><div className="spinner" aria-label="Cargando" /></div>;
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
