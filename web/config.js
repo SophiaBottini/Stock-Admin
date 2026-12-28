@@ -1,0 +1,12 @@
+// Datos de contacto y enlaces de la web. Completalos antes de publicar.
+window.SITE = {
+  // WhatsApp de ventas, con código de país y área, sin espacios ni signos. Ej.: '5491155550000'
+  whatsapp: '',
+  // Mail de ventas. Ej.: 'hola@tuempresa.com.ar'
+  email: '',
+  // Demos públicas (dejalas vacías para ocultar el botón "Probar la demo")
+  demos: {
+    alivia: '', // Ej.: 'https://alivia.vercel.app/demo'
+    stockropa: '',
+  },
+};
