@@ -7,6 +7,6 @@ window.SITE = {
   // Demos públicas (dejalas vacías para ocultar el botón "Probar la demo")
   demos: {
     alivia: '', // Ej.: 'https://alivia.vercel.app/demo'
-    stockropa: '',
+    percha: '',
   },
 };

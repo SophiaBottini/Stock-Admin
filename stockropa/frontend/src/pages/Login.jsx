@@ -27,7 +27,7 @@ export default function Login() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
       <div className="card" style={{ width: 360 }}>
         <div style={{ marginBottom: 24 }}>
-          <div style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: 'var(--green)' }}>●</span> StockRopa</div>
+          <div style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: 'var(--green)' }}>●</span> Percha</div>
           <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>Sistema de gestión para locales de ropa</div>
         </div>
 

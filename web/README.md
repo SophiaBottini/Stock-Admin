@@ -1,6 +1,6 @@
 # Web de la empresa
 
-Página para vender los sistemas (Alivia para clínicas y StockRopa para locales de ropa). Es HTML, CSS y JavaScript sin compilar.
+Página para vender los sistemas (Alivia para clínicas y Percha para locales de ropa). Es HTML, CSS y JavaScript sin compilar.
 
 ## Antes de publicar
 1. **Nombre:** "Cardo Software" es provisorio. Reemplazalo en `index.html`, `privacidad.html` y `favicon.svg` (buscar "Cardo"). Antes, fijate en el INPI que el nombre esté libre.

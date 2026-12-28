@@ -37,7 +37,7 @@ export default function Layout() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {/* Topbar */}
       <div style={{ height: 52, background: '#fff', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', padding: '0 1.25rem', gap: 12, position: 'sticky', top: 0, zIndex: 10 }}>
-        <span style={{ fontSize: 15, fontWeight: 500 }}><span style={{ color: 'var(--green)' }}>●</span> StockRopa</span>
+        <span style={{ fontSize: 15, fontWeight: 500 }}><span style={{ color: 'var(--green)' }}>●</span> Percha</span>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className={`badge badge-${user?.rol}`}>{user?.rol === 'admin' ? 'Admin' : 'Vendedor'}</span>
           <span style={{ fontSize: 13, color: 'var(--text2)' }}>{user?.nombre}</span>
