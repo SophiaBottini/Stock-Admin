@@ -53,9 +53,10 @@
     if (site.whatsapp) url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
     else if (site.email) url = `mailto:${site.email}?subject=${encodeURIComponent('Demo · ' + d.negocio)}&body=${encodeURIComponent(text)}`;
     if (url) {
-      done.innerHTML = '<strong>¡Gracias!</strong><p>Abrimos ' + (site.whatsapp ? 'WhatsApp' : 'tu correo') + ' con tus datos: solo tenés que enviar el mensaje.</p>';
+      done.innerHTML = '<strong>¡Gracias!</strong><p>Abrimos ' + (site.whatsapp ? 'WhatsApp' : 'tu correo') + ' con tus datos: solo tenés que enviar el mensaje. Si no se abrió, <a class="link" target="_blank" rel="noopener"></a>.</p>';
+      const a = $('a', done); a.href = url; a.textContent = 'tocá acá';
       done.hidden = false;
-      window.open(url, '_blank', 'noopener');
+      try { window.open(url, '_blank', 'noopener'); } catch (_) {}
     } else {
       done.innerHTML = '<strong>¡Gracias!</strong><p>Todavía no cargamos un canal de contacto. Copiá este texto y mandalo:</p><textarea readonly rows="7"></textarea>';
       $('textarea', done).value = text;
