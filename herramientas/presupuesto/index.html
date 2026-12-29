@@ -49,6 +49,9 @@
     .parties .big { font-weight: 800; color: var(--ink); font-size: 16px; }
     .intro { font-size: 14.5px; margin: 0 0 18px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.value { margin-top: 18px; }
+    table.value td.inc { color: #0f766e; font-weight: 600; }
+    table.value tr.save td { color: #0f766e; font-weight: 800; }
     th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); }
     td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
     td small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -185,6 +188,12 @@
       </table>
       <p class="after" data-k="after"></p>
 
+      <table class="value">
+        <thead><tr><th>Lo que vale todo lo que incluye</th><th class="r">Valor de mercado por mes</th></tr></thead>
+        <tbody id="valueRows"></tbody>
+      </table>
+      <p class="after" data-k="valueAfter"></p>
+
       <table class="one-off">
         <thead><tr><th>Implementación · pago único</th><th class="r">Importe</th></tr></thead>
         <tbody id="setupRows"></tbody>
@@ -243,13 +252,13 @@
         'Carpeta de estudios por paciente: panorámicas, radiografías, fotos y PDF',
         'Evoluciones, antecedentes, alergias y recetas',
         'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
-        'Recordatorios de turno por WhatsApp con confirmación del paciente (sin costo extra)',
+        'Bot de WhatsApp: recordatorio automático de cada turno; el paciente confirma o cancela con un botón y la agenda se actualiza sola',
         'Accesos separados para profesionales y recepción, sin cargo por usuario',
         'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
         'Reportes de turnos, ausencias y facturación',
         'Funciona en la nube: computadora, tablet y celular, sin instalar nada',
         'Copias de seguridad diarias y datos protegidos (Ley 25.326)',
-        'Soporte por WhatsApp con el equipo que desarrolla el sistema',
+        'Soporte por WhatsApp de lunes a viernes de 9 a 18, con el equipo que desarrolla el sistema',
       ],
       clinica: [
         'Agenda por profesional: vista diaria y semanal, editar, reprogramar y cancelar turnos',
@@ -257,13 +266,13 @@
         'Historia clínica con antecedentes, alergias, medicación y evoluciones',
         'Recetas, pedidos de laboratorio y carpeta de estudios por paciente',
         'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
-        'Recordatorios de turno por WhatsApp con confirmación del paciente (sin costo extra)',
+        'Bot de WhatsApp: recordatorio automático de cada turno; el paciente confirma o cancela con un botón y la agenda se actualiza sola',
         'Accesos separados para profesionales, recepción y administración, sin cargo por usuario',
         'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
         'Reportes de turnos, ausencias y facturación',
         'Funciona en la nube: computadora, tablet y celular, sin instalar nada',
         'Copias de seguridad diarias y datos protegidos (Ley 25.326)',
-        'Soporte por WhatsApp con el equipo que desarrolla el sistema',
+        'Soporte por WhatsApp de lunes a viernes de 9 a 18, con el equipo que desarrolla el sistema',
       ],
     };
 
@@ -305,6 +314,22 @@
       document.getElementById('rows').innerHTML = rows;
       $('after').textContent = disc > 0 ? 'Desde el mes ' + (months + 1) + ': ' + money(list) + ' + IVA (' + money(list * 1.21) + ' por mes).' : '';
 
+      // Valor de mercado de lo incluido (precios publicados de sistemas similares, diciembre 2026)
+      var V = [
+        ['Sistema de gestión: agenda, ficha clínica' + (d.product === 'clinica' ? '' : ' y odontograma') + ', obras sociales y reportes', 'Precio de mercado por profesional: $ 25.900 × ' + pros, 25900 * pros],
+        ['Bot de WhatsApp: recordatorio, confirmación y cancelación automática de turnos', 'Se cobra como módulo aparte', 34800],
+        ['Soporte de lunes a viernes de 9 a 18 por WhatsApp, con el equipo que desarrolla el sistema', 'Valor de referencia', 30000],
+        ['Usuarios de recepción y administración', 'Otros sistemas cobran por usuario o por agenda', 0],
+        ['Nomenclador de obras sociales y liquidación mensual', 'Incluido', 0],
+      ];
+      var vTotal = V.reduce(function (a, v) { return a + v[2]; }, 0);
+      var vrows = V.map(function (v) { return '<tr><td>' + v[0] + '<small>' + v[1] + '</small></td><td class="r' + (v[2] ? '' : ' inc') + '">' + (v[2] ? money(v[2]) : 'Incluido') + '</td></tr>'; }).join('');
+      vrows += '<tr class="tot"><td class="lbl">Valor total por mes</td><td class="r">' + money(vTotal) + ' + IVA</td></tr>';
+      vrows += '<tr class="tot"><td class="lbl">Su abono con ' + product + '</td><td class="r">' + money(list) + ' + IVA</td></tr>';
+      if (vTotal > list) vrows += '<tr class="save"><td>Usted recibe por mes, sin pagarlo</td><td class="r">' + money(vTotal - list) + ' + IVA</td></tr>';
+      document.getElementById('valueRows').innerHTML = vrows;
+      $('valueAfter').textContent = (Number(d.setupDisc) || 0) >= 100 ? '' : 'Además, la implementación (' + money(num(d.setup) || 120000) + ' + IVA) ' + ((Number(d.setupDisc) || 0) >= 100 || !num(d.setup) ? 'va bonificada al 100 %.' : 'tiene una bonificación del ' + (Number(d.setupDisc) || 0) + ' %.');
+
       var setup = num(d.setup);
       var sdisc = Math.min(100, Math.max(0, Number(d.setupDisc) || 0));
       var setupNet = setup * (1 - sdisc / 100);
@@ -313,8 +338,9 @@
       if (d.whatsapp) items.push('<li>Conexión de su número de WhatsApp a la plataforma oficial de Meta y configuración de los recordatorios automáticos con confirmación y cancelación.</li>');
       items.push('<li>Capacitación al equipo (profesionales y recepción) y acompañamiento durante el primer mes.</li>');
       var srows = '<tr><td>Implementación<ul style="margin:6px 0 0;padding-left:16px;font-size:12.5px;color:#64748b">' + items.join('') + '</ul></td><td class="r">' + (setup > 0 ? money(setup) : '<span class="neg"><strong>Bonificada</strong></span>') + '</td></tr>';
-      if (setup > 0 && sdisc > 0) srows += '<tr><td>Bonificación (' + sdisc + ' %)</td><td class="r neg">− ' + money(setup - setupNet) + '</td></tr>';
-      if (setup > 0) srows += '<tr class="tot"><td class="lbl">IVA 21 %</td><td class="r">' + money(setupNet * 0.21) + '</td></tr><tr class="grand"><td>Total implementación</td><td class="r">' + money(setupNet * 1.21) + '</td></tr>';
+      if (setup > 0 && sdisc >= 100) srows = srows.replace('<td class="r">' + money(setup) + '</td>', '<td class="r"><s style="color:#94a3b8">' + money(setup) + '</s><br><span class="neg"><strong>Bonificada 100 %</strong></span></td>');
+      else if (setup > 0 && sdisc > 0) srows += '<tr><td>Bonificación (' + sdisc + ' %)</td><td class="r neg">− ' + money(setup - setupNet) + '</td></tr>';
+      if (setup > 0 && sdisc < 100) srows += '<tr class="tot"><td class="lbl">IVA 21 %</td><td class="r">' + money(setupNet * 0.21) + '</td></tr><tr class="grand"><td>Total implementación</td><td class="r">' + money(setupNet * 1.21) + '</td></tr>';
       document.getElementById('setupRows').innerHTML = srows;
 
       document.getElementById('includes').innerHTML = INCLUDES[d.product === 'clinica' ? 'clinica' : 'odonto'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
@@ -323,8 +349,9 @@
         'Los precios se actualizan cada 3 meses según el índice de precios al consumidor (INDEC), con aviso previo.',
         'Sin permanencia mínima: se puede dar de baja avisando con 30 días de anticipación.',
         'Los datos son del consultorio: ante una baja se entregan exportados (pacientes, turnos y fichas).',
-        'Recordatorios por WhatsApp incluidos con uso razonable (hasta 500 mensajes por mes); por encima se cotiza aparte. Los mensajes salen desde el número del consultorio.',
-        'La implementación se abona una sola vez, al confirmar.',
+        'Bot de WhatsApp incluido con uso razonable (hasta 500 mensajes por mes); por encima se cotiza aparte. Los mensajes salen desde el número del consultorio.',
+        'Soporte por WhatsApp de lunes a viernes, de 9 a 18.',
+        (num(d.setup) && (Number(d.setupDisc) || 0) < 100) ? 'La implementación se abona una sola vez, al confirmar.' : 'La implementación no tiene costo.',
         'Puesta en marcha: ' + (d.start || 'a coordinar') + '.',
       ];
       document.getElementById('terms').innerHTML = terms.map(function (t) { return '<li>' + t.replace(/</g, '&lt;') + '</li>'; }).join('');
