@@ -223,3 +223,30 @@ h1, h2, h3 { color: var(--ink); line-height: 1.15; margin: 0; letter-spacing: -.
   .float-card { animation: none; }
 }
 .product-note { margin: 12px 0 0; font-size: 14px; } .product-note a { font-weight: 600; }
+
+/* Precios por escalón */
+.tiers { display: grid; gap: 8px; margin: 4px 0 12px; }
+.tier { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--tint); }
+.tier > span { font-weight: 700; color: var(--ink); }
+.tier > span small { display: block; font-weight: 500; color: var(--muted); font-size: 13px; }
+.tier .amount { text-align: right; }
+.tier .amount strong { font-size: 24px; }
+.tier .amount small { font-size: 12px; }
+
+/* Demos */
+.demos { padding: 80px 0; background: var(--ink); color: #c9d4e3; }
+.demos h2, .demos .kicker { color: #fff; }
+.demos .sub { color: #b5c2d4; }
+.demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 36px; }
+.demo-card { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #fff; color: var(--ink); text-decoration: none; transition: transform .15s; }
+.demo-card:hover { transform: translateY(-3px); }
+.demo-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; display: block; border-bottom: 1px solid var(--line); }
+.demo-body { display: flex; flex-direction: column; gap: 4px; padding: 18px 22px 22px; }
+.demo-body strong { font-size: 20px; }
+.demo-body small { color: var(--muted); font-size: 15px; }
+.demo-go { margin-top: 10px; align-self: flex-start; background: var(--mint); color: var(--ink); font-weight: 800; padding: 10px 16px; border-radius: 12px; }
+.demo-help { margin: 22px 0 0; color: #b5c2d4; }
+.demo-help a { color: var(--mint); font-weight: 700; }
+@media (max-width: 760px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } .demos { padding: 56px 0; } }
+@media (prefers-reduced-motion: reduce) { .demo-card { transition: none; } }
+.price > .badge { align-self: flex-start; }

@@ -12,12 +12,12 @@ const FEATURES = [
   { icon: 'chat', title: 'Recordatorios por WhatsApp incluidos', text: 'Menos turnos vacíos sin pagar un adicional por mensaje. En otros sistemas este servicio se cobra aparte.' },
   { icon: 'record', title: 'Historia clínica clara', text: 'Signos vitales, evolución de estudios, medicación, alergias destacadas y una nota que se guarda sola.' },
   { icon: 'receipt', title: 'Cierre del día por obra social', text: 'Qué factura cada obra social y qué cobró la caja, separado y listo para liquidar.' },
-  { icon: 'usercheck', title: 'Recepción sin costo extra', text: 'Se paga por profesional. Secretarias y recepcionistas usan el sistema sin sumar licencias.' },
+  { icon: 'usercheck', title: 'Recepción sin costo extra', text: 'Se paga por consultorio. Secretarias y recepcionistas usan el sistema sin sumar licencias.' },
 ];
 
 const STEPS = [
   ['Ves la demo', 'Te la mostramos en 15 minutos, en tu clínica o por videollamada. También podés probarla sola ahora mismo.'],
-  ['Reservás tu lugar', `Quedás entre las ${PRICING.founderSpots} clínicas fundadoras, con 50 % de descuento durante 12 meses. No pagás nada hasta que empieces a usarlo.`],
+  ['Reservás tu lugar', `Quedás entre las ${PRICING.founderSpots} clínicas fundadoras, con 20 % de descuento durante 12 meses. No pagás nada hasta que empieces a usarlo.`],
   ['Lo instalamos con vos', 'Cargamos tus profesionales y pacientes, capacitamos a la recepción y ajustamos el sistema a cómo trabaja tu clínica.'],
 ];
 
@@ -117,7 +117,7 @@ export default function Landing() {
               <a href="#fundadores" className="lp-btn lp-btn-primary">Quiero ser fundador</a>
               <Link to="/demo" className="lp-btn">Probar la demo <Icon name="arrowright" size={16} /></Link>
             </div>
-            <p className="lp-fine">{PRICING.founderSpots} lugares para clínicas fundadoras, con 50 % de descuento durante un año.</p>
+            <p className="lp-fine">{PRICING.founderSpots} lugares para clínicas fundadoras, con 20 % de descuento durante un año.</p>
           </div>
           <Link to="/demo" className="lp-shot" aria-label="Abrir la demo">
             <img src={`${import.meta.env.BASE_URL}demo-hoy.png`} alt="Pantalla Hoy de Alivia: métricas del día, agenda de tres médicos y sala de espera" width="1440" height="900" />
@@ -155,12 +155,12 @@ export default function Landing() {
 
       <section className="lp-band" id="precio">
         <div className="lp-wrap">
-          <h2>Un precio por profesional, con WhatsApp adentro</h2>
+          <h2>Un abono por consultorio, con WhatsApp adentro</h2>
           <div className="lp-prices">
             <div className="lp-price lp-price-main">
-              <span className="lp-tag">Clínica fundadora</span>
-              <div className="lp-amount">{money(PRICING.founder)}</div>
-              <p>+ IVA por profesional por mes, durante 12 meses</p>
+              <span className="lp-tag">Consultorio · hasta 2 profesionales</span>
+              <div className="lp-amount">{money(PRICING.consultorio)}</div>
+              <p>+ IVA por mes · fundadores: {money(PRICING.consultorio * (1 - PRICING.founderDiscount))} durante 12 meses</p>
               <ul>
                 <li><Icon name="check" size={16} /> Instalación y carga de pacientes sin cargo</li>
                 <li><Icon name="check" size={16} /> Recepción y secretarias sin costo</li>
@@ -170,10 +170,10 @@ export default function Landing() {
               <a href="#fundadores" className="lp-btn lp-btn-primary">Reservar mi lugar</a>
             </div>
             <div className="lp-price">
-              <span className="lp-tag lp-tag-soft">Precio normal</span>
-              <div className="lp-amount">{money(PRICING.full)}</div>
-              <p>+ IVA por profesional por mes</p>
-              <p className="lp-example">Una clínica de 5 profesionales: <strong>{money(PRICING.founder * 5)}</strong> por mes como fundadora, en vez de {money(PRICING.full * 5)}.</p>
+              <span className="lp-tag lp-tag-soft">Clínica · de 3 a 6 profesionales</span>
+              <div className="lp-amount">{money(PRICING.clinica)}</div>
+              <p>+ IVA por mes · fundadores: {money(PRICING.clinica * (1 - PRICING.founderDiscount))} durante 12 meses</p>
+              <p className="lp-example">Con 7 profesionales o más, te armamos una propuesta a medida.</p>
             </div>
           </div>
         </div>
