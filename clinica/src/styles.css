@@ -620,3 +620,9 @@ a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .import-table td, .import-table th { padding: 7px 10px; }
 .import-done { text-align: center; display: grid; gap: 8px; justify-items: center; padding: 8px 0; }
 @media (max-width: 700px) { .import-input { grid-template-columns: minmax(0, 1fr); } .import-side { grid-auto-flow: column; justify-content: start; } }
+
+/* Equipo: usuario creado, para pasarle los datos */
+.created-box { border: 1px solid var(--green-200, #bbf7d0); background: var(--green-50, #f0fdf4); border-radius: 12px; padding: 14px; margin: 12px 0; display: grid; gap: 8px; }
+.created-box pre { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #fff; border-radius: 8px; padding: 10px; border: 1px solid #e2e8f0; }
+.row-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.form-title { margin: 4px 0 2px; font-size: 14px; }

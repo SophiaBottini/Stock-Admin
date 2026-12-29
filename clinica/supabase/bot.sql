@@ -101,3 +101,6 @@ grant execute on function public.bot_busy(uuid, uuid, date) to service_role;
 grant execute on function public.bot_book(uuid, uuid, uuid, date, time, time, text) to service_role;
 grant execute on function public.bot_upcoming(uuid, uuid) to service_role;
 grant execute on function public.bot_cancel(uuid, uuid, uuid) to service_role;
+
+-- Que la API vea las columnas nuevas al instante
+notify pgrst, 'reload schema';

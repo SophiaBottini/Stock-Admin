@@ -52,6 +52,7 @@ export function AuthProvider({ children }) {
     configured: isConfigured,
     session,
     user: session?.user || null,
+    mustChange: !!session?.user?.user_metadata?.must_change_password,
     membership,
     loading,
     recovering,
@@ -69,11 +70,12 @@ export function FullScreen({ children }) {
 
 // Protege /app: pide sesión y pertenecer a una clínica
 export function RequireClinic({ children }) {
-  const { configured, session, membership, loading } = useAuth();
+  const { configured, session, membership, loading, mustChange } = useAuth();
   const loc = useLocation();
   if (!configured) return <Navigate to="/ingresar" replace />;
   if (loading) return <FullScreen><div className="spinner" aria-label="Cargando" /></FullScreen>;
   if (!session) return <Navigate to={`/ingresar?volver=${encodeURIComponent(loc.pathname)}`} replace />;
+  if (mustChange) return <Navigate to="/nueva-clave" replace />;
   if (!membership) return <Navigate to="/bienvenida" replace />;
   return children;
 }

@@ -4,7 +4,7 @@ import Icon, { Logo } from '../components/Icon.jsx';
 import { FullScreen, useAuth } from '../auth.jsx';
 import { errorMessage, supabase } from '../lib/supabase.js';
 
-const origin = () => window.location.origin;
+const origin = () => window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function AuthShell({ title, subtitle, children, foot }) {
   return (
@@ -59,12 +59,13 @@ export function Login() {
     const { data, error: e } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (e) throw e;
     const m = await load(data.session);
+    if (data.user?.user_metadata?.must_change_password) return nav('/nueva-clave', { replace: true });
     nav(m ? back : '/bienvenida', { replace: true });
   });
 
   return (
     <AuthShell title="Ingresar" subtitle="Entrá con el mail y la contraseña de tu usuario."
-      foot={<>¿Tu clínica todavía no usa Alivia? <Link to="/registro" className="link">Creá una cuenta</Link></>}>
+      foot={import.meta.env.VITE_PORTAL === '1' ? <>¿No tenés usuario? Pedíselo a quien administra el equipo de tu consultorio.</> : <>¿Tu clínica todavía no usa Alivia? <Link to="/registro" className="link">Creá una cuenta</Link></>}>
       <form className="form" onSubmit={submit}>
         <label>Mail<input type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Contraseña<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -147,7 +148,7 @@ export function Forgot() {
 }
 
 export function NewPassword() {
-  const { configured, session, loading, setRecovering } = useAuth();
+  const { configured, session, loading, setRecovering, mustChange, load } = useAuth();
   const nav = useNavigate();
   const [password, setPassword] = useState('');
   const { busy, error, run } = useSubmit();
@@ -162,13 +163,15 @@ export function NewPassword() {
   }
   const submit = run(async () => {
     if (password.length < 8) throw new Error('La contraseña tiene que tener al menos 8 caracteres.');
-    const { error: e } = await supabase.auth.updateUser({ password });
+    const { data, error: e } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
     if (e) throw e;
     setRecovering(false);
+    const { data: s } = await supabase.auth.getSession();
+    await load(s.session || { ...session, user: data.user });
     nav('/app', { replace: true });
   });
   return (
-    <AuthShell title="Nueva contraseña">
+    <AuthShell title={mustChange ? 'Elegí tu contraseña' : 'Nueva contraseña'} subtitle={mustChange ? 'Es tu primer ingreso: cambiá la contraseña que te dieron por una que sepas solo vos.' : undefined}>
       <form className="form" onSubmit={submit}>
         <label>Contraseña nueva<input type="password" required minLength={8} autoFocus autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         <Err>{error}</Err>
@@ -182,7 +185,7 @@ export function NewPassword() {
 export function Onboarding() {
   const { configured, session, membership, loading, user, refreshMembership, signOut } = useAuth();
   const nav = useNavigate();
-  const [f, setF] = useState({ clinic: '', city: '', name: user?.user_metadata?.full_name || '', pro: true, specialty: '', room: 'Consultorio 1' });
+  const [f, setF] = useState({ clinic: '', city: '', name: user?.user_metadata?.full_name || '', pro: true, specialty: '', room: 'Consultorio 1', kind: 'odontologia' });
   const { busy, error, run } = useSubmit();
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
@@ -192,10 +195,11 @@ export function Onboarding() {
   if (membership && !busy) return <Navigate to="/app" replace />;
 
   const submit = run(async () => {
-    const { error: e } = await supabase.rpc('create_clinic', {
+    const { data: cid, error: e } = await supabase.rpc('create_clinic', {
       clinic_name: f.clinic, city: f.city, full_name: f.name, is_professional: f.pro, specialty: f.specialty, room: f.room,
     });
     if (e) throw e;
+    if (f.kind !== 'medicina') { const r = await supabase.from('clinics').update({ specialty: f.kind }).eq('id', cid); if (r.error) throw r.error; }
     await refreshMembership();
     nav('/app', { replace: true });
   });
@@ -206,6 +210,12 @@ export function Onboarding() {
       <form className="form" onSubmit={submit}>
         <label>Nombre de la clínica<input required autoFocus value={f.clinic} onChange={set('clinic')} placeholder="Centro Médico Palermo" /></label>
         <label>Ciudad<input value={f.city} onChange={set('city')} placeholder="CABA" /></label>
+        <label>Tipo de consultorio
+          <select className="select" value={f.kind} onChange={set('kind')}>
+            <option value="odontologia">Odontología (odontograma, plan de tratamiento, nomenclador)</option>
+            <option value="medicina">Clínica médica</option>
+          </select>
+        </label>
         <label>Tu nombre<input required value={f.name} onChange={set('name')} placeholder="Dra. Sofía Benítez" /></label>
         <label className="check"><input type="checkbox" checked={f.pro} onChange={set('pro')} /> Yo también atiendo pacientes</label>
         {f.pro && (

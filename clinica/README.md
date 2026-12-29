@@ -39,23 +39,33 @@ El reloj está fijo en 10:24 para que la demo siempre se vea "en pleno día"; pa
 
 La app real guarda todo en Supabase (Postgres + inicio de sesión). Cada clínica ve solo sus datos y cada rol ve solo lo suyo:
 
-| | Médico/a | Recepción | Administración |
+| | Profesional | Recepción | Administración |
 |---|---|---|---|
-| Agenda, turnos, llegadas, pacientes (datos de contacto) | ✔ | ✔ | ✔ |
-| Historia clínica, evoluciones, recetas, laboratorio | ✔ | — | — |
-| Equipo (si tiene "administra el equipo") | ✔ | ✔ | ✔ |
+| Agenda, turnos, llegadas, pacientes (contacto, DNI, cobertura y afiliado) | ✔ | ✔ | ✔ |
+| Token de la prepaga al registrar la llegada, nomenclador y liquidación | ✔ | ✔ | ✔ |
+| Historia clínica, evoluciones, odontograma, plan de tratamiento, estudios, recetas | ✔ | — | — |
+| Equipo: crear usuarios y cambiar contraseñas (si tiene "administra el equipo") | ✔ | ✔ | ✔ |
 
-Cada vez que alguien abre o modifica una historia clínica queda registrado en `audit_log` (quién, cuándo y qué), y ese registro no se puede borrar desde la app.
+Cada vez que alguien abre o modifica una historia clínica queda registrado en `audit_log` (quién, cuándo y qué), y ese registro no se puede borrar desde la app. Los estudios (panorámicas, radiografías, PDF) se guardan en un espacio privado de archivos: solo los profesionales de esa clínica los pueden abrir.
 
 ### Puesta en marcha (una sola vez)
+El portal se publica en la misma web de la empresa, en **`/portal/`** (por ejemplo `https://cardo-software.vercel.app/portal/`). Vercel lo arma solo en cada publicación.
+
 1. Creá un proyecto en [supabase.com](https://supabase.com). Elegí la región **São Paulo** (la más cercana a Argentina) y guardá la contraseña de la base.
-2. En **SQL Editor**, pegá todo `supabase/schema.sql` y ejecutalo.
-3. En **Authentication → URL Configuration**:
-   - *Site URL*: la dirección de la app (por ejemplo `https://alivia.vercel.app`).
-   - *Redirect URLs*: agregá `https://TU-DOMINIO/bienvenida` y `https://TU-DOMINIO/nueva-clave`.
-4. En **Authentication → Providers → Email**, dejá activada la confirmación por mail y poné la contraseña mínima en 8 caracteres. Para mandar mails desde tu dominio (y sin el límite de pocos mails por hora del servicio incluido), configurá un SMTP propio en **Authentication → Emails**. Ahí también podés traducir los textos de los mails.
-5. En Vercel (o en `.env.local` para probar en tu computadora) cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example`) y volvé a publicar.
-6. Entrá a `/registro`, creá tu usuario y la clínica. Desde **Equipo** cargá a los demás profesionales e invitá a recepción. La persona invitada se registra en `/registro` con ese mismo mail y entra directo a la clínica.
+2. En **SQL Editor**, ejecutá estos archivos, en este orden (cada uno: pegar todo y *Run*):
+   1. `supabase/schema.sql`
+   2. `supabase/recordatorios.sql`
+   3. `supabase/bot.sql`
+   4. `supabase/importacion.sql`
+   5. `supabase/odontologia.sql` (odontograma, plan, estudios, nomenclador, cobertura y token)
+3. En **Edge Functions → Deploy a new function → Via editor**, creá una función llamada **`crear-usuario`** y pegá el contenido de `supabase/functions/crear-usuario/index.ts`. Es la que deja crear usuarios con contraseña desde **Equipo**.
+4. En **Authentication → URL Configuration**:
+   - *Site URL*: `https://TU-DOMINIO/portal/`
+   - *Redirect URLs*: `https://TU-DOMINIO/portal/bienvenida` y `https://TU-DOMINIO/portal/nueva-clave`
+5. En **Authentication → Providers → Email**, poné la contraseña mínima en 8 caracteres. Para mandar mails desde tu dominio (recuperar contraseña), configurá un SMTP propio en **Authentication → Emails**.
+6. En **Vercel → proyecto → Settings → Environment Variables**, cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (están en Supabase, **Project Settings → API**) y volvé a publicar (**Deployments → Redeploy**).
+7. Entrá a `https://TU-DOMINIO/portal/registro`, creá el usuario del administrador del consultorio y la clínica (elegí **Odontología**). Esa dirección no aparece en el portal: la usás vos para dar de alta cada cliente nuevo.
+8. Desde **Equipo**: agregá a los profesionales de la agenda y, para cada persona, tocá **Crear usuario** (mail, rol y contraseña inicial). Se genera un texto con la dirección, el mail y la contraseña para mandarle por WhatsApp. En su primer ingreso, el sistema le pide elegir su propia contraseña. Si alguien se la olvida, **Contraseña** al lado de su nombre le genera una nueva.
 
 ### Antes de cargar pacientes reales
 - Pasá el proyecto de Supabase al plan **Pro**: el gratuito se pausa si no se usa y no tiene copias de seguridad diarias.
