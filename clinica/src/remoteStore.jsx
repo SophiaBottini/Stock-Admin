@@ -148,6 +148,20 @@ export function RemoteStoreProvider({ children }) {
       case 'SET_STATUS':
         must(await supabase.from('appointments').update({ status: a.status }).eq('id', a.id));
         return undefined;
+      case 'UPDATE_APPOINTMENT': {
+        const d = a.data;
+        const row = {};
+        if (d.day) row.day = d.day;
+        if (d.start) row.start_time = d.start;
+        if (d.end) row.end_time = d.end;
+        if (d.doctorId) row.professional_id = d.doctorId;
+        if (d.reason !== undefined) row.reason = d.reason;
+        if (d.mode) row.mode = d.mode;
+        if (d.status) row.status = d.status;
+        must(await supabase.from('appointments').update(row).eq('id', a.id));
+        if (d.day && viewDay.current === d.day) loadDay(d.day);
+        return loadAppointments();
+      }
       case 'CALL_NEXT':
         must(await supabase.rpc('call_next', { prof: a.doctorId }));
         return loadAppointments();

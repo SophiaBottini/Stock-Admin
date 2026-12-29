@@ -83,7 +83,7 @@
 
   <nav class="toc" aria-label="Secciones">
     <div class="wrap">
-      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#turnos">4. Turnos</a><a href="#ficha">5. Ficha</a><a href="#odontograma">6. Odontograma</a><a href="#plan">7. Plan</a><a href="#evolucion">8. Evolución y recetas</a><a href="#whatsapp">9. WhatsApp</a><a href="#facturacion">10. Facturación</a><a href="#preguntas">Preguntas</a>
+      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#pacientes-alta">4. Pacientes y token</a><a href="#turnos">5. Turnos</a><a href="#ficha">6. Ficha</a><a href="#odontograma">7. Odontograma</a><a href="#plan">8. Plan</a><a href="#estudios">9. Estudios</a><a href="#evolucion">10. Evolución y recetas</a><a href="#whatsapp">11. WhatsApp</a><a href="#facturacion">12. Facturación</a><a href="#preguntas">Preguntas</a>
     </div>
   </nav>
 
@@ -142,20 +142,38 @@
       <p>Cada profesional tiene su propia letra (A, B…), así no se mezclan los números de dos sillones.</p>
     </section>
 
+    <section id="pacientes-alta">
+      <h2>4. Registrar un paciente y su cobertura</h2>
+      <ol class="steps">
+        <li>Entrá a <strong>Pacientes</strong> y tocá <strong>Nuevo paciente</strong>. También se puede dar de alta desde «Nuevo turno», con <strong>+ Paciente nuevo</strong>.</li>
+        <li>Cargá nombre, DNI, fecha de nacimiento, celular (para los recordatorios por WhatsApp) y, si querés, el mail.</li>
+        <li>En <strong>Cobertura</strong> elegí la obra social o prepaga (OSDE, Swiss Medical, Galeno, PAMI, IOMA…), el plan y el <strong>número de afiliado</strong> tal como figura en la credencial. Si es particular, no hace falta número.</li>
+        <li>Tocá <strong>Registrar paciente</strong>: se abre su ficha. Los datos se corrigen cuando quieras con <strong>Datos y cobertura</strong> (profesional) o <strong>Editar datos</strong> (recepción).</li>
+      </ol>
+      <figure><img src="img/11-nuevo-paciente.jpg" alt="Formulario de nuevo paciente con datos personales y cobertura: obra social, plan y número de afiliado" loading="lazy" /><figcaption>Alta de paciente con su cobertura.</figcaption></figure>
+      <h3>El token de las prepagas</h3>
+      <p>OSDE, Swiss Medical, Galeno y otras piden un <strong>token</strong> en cada atención: un código de pocos dígitos que el paciente genera en el momento desde la app de su prepaga. Cuando recepción marca <strong>Llegó</strong>, Alivia lo pide si esa cobertura lo necesita. Se escribe y queda guardado en el turno, a la vista en Turnos y en Facturación para liquidar después. Si el paciente no lo tiene a mano, se toca <strong>Lo pasa después</strong> y el turno queda marcado «falta token».</p>
+      <figure><img src="img/12-token.jpg" alt="Ventana para cargar el token de OSDE al registrar la llegada del paciente" loading="lazy" /><figcaption>Carga del token al registrar la llegada.</figcaption></figure>
+      <p class="note">Hoy el token se guarda tal cual lo dicta el paciente. La validación automática contra cada prepaga se suma más adelante, con la integración correspondiente.</p>
+    </section>
+
     <section id="turnos">
-      <h2>4. Dar un turno</h2>
+      <h2>5. Turnos: dar, editar y ver la agenda de cada profesional</h2>
       <ol class="steps">
         <li>Tocá <strong>Nuevo turno</strong>, arriba a la derecha (está en todas las pantallas).</li>
-        <li>Elegí el paciente. Si es nuevo, lo das de alta ahí mismo con nombre, fecha de nacimiento, cobertura y celular.</li>
-        <li>Elegí profesional, día, hora, duración y motivo (por ejemplo: limpieza, arreglo, control).</li>
-        <li>Tocá <strong>Guardar turno</strong>. Si el horario se superpone con otro turno del mismo profesional, el sistema avisa y no lo deja guardar.</li>
+        <li>Elegí paciente, profesional, día, hora, duración y motivo (por ejemplo: limpieza, arreglo, control).</li>
+        <li>Tocá <strong>Guardar turno</strong>. Si el horario se superpone con otro turno del mismo profesional (o con su almuerzo), el sistema avisa y no lo deja guardar.</li>
       </ol>
       <figure><img src="img/9-nuevo-turno.jpg" alt="Formulario de nuevo turno con paciente, profesional, modalidad, día, hora, duración y motivo" loading="lazy" /><figcaption>El formulario de nuevo turno.</figcaption></figure>
-      <p>En <strong>Turnos</strong> está la lista completa del día con filtros por profesional y estado.</p>
+      <h3>Editar, reprogramar o cancelar</h3>
+      <p>En <strong>Turnos</strong>, tocá <strong>Editar</strong> en la fila del turno (o, desde la vista de recepción, tocá el turno en la agenda). Podés cambiar día, hora, profesional, duración o motivo, o tocar <strong>Cancelar turno</strong>. Si lo reprogramás, el turno vuelve a quedar «reservado» para que le llegue el recordatorio nuevo.</p>
+      <h3>La agenda de cada profesional</h3>
+      <p>Arriba de la agenda hay una pestaña por profesional. Con <strong>Todos</strong> ves las columnas de todos lado a lado; tocando un nombre ves solo su agenda. Las flechas pasan al día anterior o siguiente, y con <strong>Semana</strong> ves la semana completa de ese profesional, de lunes a sábado.</p>
+      <figure><img src="img/13-semana.jpg" alt="Agenda semanal de la Dra. Carolina Paz con los turnos de lunes a sábado" loading="lazy" /><figcaption>Vista semanal de un profesional.</figcaption></figure>
     </section>
 
     <section id="ficha">
-      <h2>5. Entrar a la ficha de un paciente</h2>
+      <h2>6. Entrar a la ficha de un paciente</h2>
       <p class="lead">Hay tres caminos, el que te quede más cómodo:</p>
       <ol class="steps">
         <li><strong>Desde la agenda o la sala de espera:</strong> tocá el nombre del paciente.</li>
@@ -167,7 +185,7 @@
     </section>
 
     <section id="odontograma">
-      <h2>6. El odontograma</h2>
+      <h2>7. El odontograma</h2>
       <p class="lead">Está arriba de todo en la ficha. Tiene las 32 piezas permanentes y, con un botón, las 20 temporarias para chicos.</p>
       <figure><img src="img/3-ficha-odontograma.jpg" alt="Ficha odontológica con odontograma: piezas con caras en rojo para caries y en azul para restauraciones, una corona marcada con círculo y una extracción indicada con cruz roja" loading="lazy" /><figcaption>Ficha de una paciente: caries en 26 y 46 (rojo), restauraciones (azul), corona en 36, conducto en 17 y extracción indicada en 48.</figcaption></figure>
       <h3>Cómo se marca</h3>
@@ -195,7 +213,7 @@
     </section>
 
     <section id="plan">
-      <h2>7. Plan de tratamiento y presupuesto</h2>
+      <h2>8. Plan de tratamiento y presupuesto</h2>
       <p class="lead">Debajo del odontograma está el plan: qué hay que hacer, en qué pieza y cuánto cuesta.</p>
       <figure><img src="img/4-plan-de-tratamiento.jpg" alt="Plan de tratamiento con pieza, prestación, caras, precio y estado pendiente o realizado, y totales pendiente y realizado" loading="lazy" /><figcaption>El plan muestra el total pendiente (el presupuesto) y lo ya realizado.</figcaption></figure>
       <ol class="steps">
@@ -206,8 +224,21 @@
       <p>Arriba a la derecha del plan ves el <strong>total pendiente</strong> (lo que le presupuestás al paciente) y el <strong>total realizado</strong>. Los precios de la demo son de ejemplo: en el sistema real cada consultorio carga su propio nomenclador y sus valores.</p>
     </section>
 
+    <section id="estudios">
+      <h2>9. Estudios: panorámicas, radiografías y análisis</h2>
+      <p class="lead">Cada paciente tiene su carpeta de <strong>Estudios</strong>, debajo del plan de tratamiento. Solo la ven los profesionales.</p>
+      <ol class="steps">
+        <li>Tocá <strong>Subir estudio</strong> (o arrastrá los archivos a la carpeta). Se aceptan fotos e imágenes (JPG, PNG) y PDF de hasta 15 MB, varios a la vez.</li>
+        <li>Elegí el tipo (panorámica, periapical, bite-wing, tomografía, foto clínica, análisis de sangre, informe, consentimiento…), la fecha del estudio y, si querés, la pieza y una nota. Alivia sugiere el tipo según el nombre del archivo.</li>
+        <li>Tocá un estudio para verlo en grande: las imágenes se pueden ampliar a tamaño real y los PDF se leen ahí mismo. También se descargan o se abren en otra pestaña.</li>
+      </ol>
+      <figure><img src="img/14-estudios.jpg" alt="Carpeta de estudios del paciente con una periapical, un análisis de sangre en PDF y una panorámica" loading="lazy" /><figcaption>La carpeta de estudios, con filtros por tipo.</figcaption></figure>
+      <figure><img src="img/15-visor-panoramica.jpg" alt="Visor con una radiografía panorámica ampliada y botones para ver en tamaño real, abrir en otra pestaña o descargar" loading="lazy" /><figcaption>Al tocar un estudio se abre en grande.</figcaption></figure>
+      <p class="note">En la demo, las radiografías de ejemplo son imágenes ilustrativas, y lo que subas queda guardado solo en tu navegador.</p>
+    </section>
+
     <section id="evolucion">
-      <h2>8. Evolución y recetas</h2>
+      <h2>10. Evolución y recetas</h2>
       <h3>Evolución de la consulta</h3>
       <p>Debajo del plan hay cuatro campos para escribir la consulta: <strong>S</strong> (lo que cuenta el paciente), <strong>O</strong> (lo que ves en el examen), <strong>A</strong> (tu evaluación) y <strong>P</strong> (el plan). Se guarda solo mientras escribís: aparece «Borrador · guardado».</p>
       <h3>Recetas</h3>
@@ -220,7 +251,7 @@
     </section>
 
     <section id="whatsapp">
-      <h2>9. Recordatorios por WhatsApp</h2>
+      <h2>11. Recordatorios por WhatsApp</h2>
       <p class="lead">Para que los pacientes no falten. En el menú, <strong>Recordatorios</strong> muestra los turnos de mañana (o del día que elijas) y el estado de cada aviso.</p>
       <figure><img src="img/7-recordatorios-whatsapp.jpg" alt="Pantalla de recordatorios con los turnos de mañana, estado del aviso por WhatsApp y respuesta del paciente" loading="lazy" /><figcaption>Quién recibió el aviso, quién lo leyó y quién confirmó o canceló.</figcaption></figure>
       <h3>Dos formas de mandarlos</h3>
@@ -232,7 +263,7 @@
     </section>
 
     <section id="facturacion">
-      <h2>10. Facturación y reportes</h2>
+      <h2>12. Facturación y reportes</h2>
       <p class="lead"><strong>Facturación</strong> lista las prestaciones del día con el total, lo que se le cobra a la obra social y lo que paga el paciente en caja.</p>
       <figure><img src="img/8-facturacion.jpg" alt="Facturación del día: total facturado, a cobrar a obras sociales y cobrado en caja, con detalle por paciente y prestación" loading="lazy" /><figcaption>El cierre del día separado por obra social y caja.</figcaption></figure>
       <p><strong>Reportes</strong> muestra cuántos pacientes atendió cada profesional, los ausentes y la ocupación de la agenda.</p>

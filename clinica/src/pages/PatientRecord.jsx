@@ -4,6 +4,9 @@ import Icon from '../components/Icon.jsx';
 import Modal from '../components/Modal.jsx';
 import { Avatar } from '../components/Layout.jsx';
 import { Odontogram, TreatmentPlan } from '../components/Odontogram.jsx';
+import Studies from '../components/Studies.jsx';
+import PatientModal from '../components/PatientModal.jsx';
+import { coverageOf } from '../data/coverage.js';
 import { ageOf, fmtDate, initials, nowTime, toMin, uid, useStore } from '../store.jsx';
 
 function Vital({ icon, label, value, unit, status, tone }) {
@@ -182,6 +185,7 @@ export default function PatientRecord() {
   const dental = state.clinic.specialty === 'odontologia';
   const [rx, setRx] = useState(false);
   const [edit, setEdit] = useState(false);
+  const [editData, setEditData] = useState(false);
   const p = state.patients.find((x) => x.id === id);
   const needsLoad = Boolean(p && can.clinical && !p.clinicalLoaded);
   useEffect(() => { if (needsLoad) loadRecord(id); }, [id, needsLoad, loadRecord]);
@@ -206,6 +210,7 @@ export default function PatientRecord() {
           <p className="muted">{today ? `Turno de hoy ${today.start}${doctor?.room ? ` · ${doctor.room}` : ''} · ${today.reason}` : 'Sin turno hoy'}{today?.status === 'in_progress' && ` · en consulta desde ${today.checkIn}`}</p>
         </div>
         <div className="row">
+          <button className="btn" onClick={() => setEditData(true)}><Icon name="user" size={15} /> Datos y cobertura</button>
           <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" size={15} /> {dental ? 'Antecedentes' : 'Datos clínicos'}</button>
           {mode === 'demo' && !dental && <Link className="btn" to={`${base}/turnos`}><Icon name="history" size={15} /> Consultas anteriores</Link>}
           <button className="btn btn-dark" onClick={() => setRx(true)} disabled={!state.doctors.length}><Icon name="pill" size={15} /> Escribir receta</button>
@@ -228,6 +233,7 @@ export default function PatientRecord() {
               <dd>{p.conditions.length ? p.conditions.map((c) => <div key={c.name}>{c.name}{c.code ? ` · ${c.code}` : ''}</div>) : <span className="muted">Sin registrar</span>}</dd>
               <dt>Última visita</dt><dd>{p.lastVisit ? fmtDate(p.lastVisit) : '—'}</dd>
               <dt>Teléfono</dt><dd>{p.phone || '—'}</dd>
+              {coverageOf(p).member && <><dt>Afiliado</dt><dd className="mono">{coverageOf(p).member}</dd></>}
             </dl>
             {p.allergies.map((a) => a.name && (
               <div key={a.name} className="allergy"><Icon name="alert" size={15} /><div><strong>Alergia: {a.name}</strong><small>{a.detail}</small></div></div>
@@ -249,6 +255,7 @@ export default function PatientRecord() {
         <div className="record-main">
           {dental && <Odontogram patient={p} />}
           {dental && <TreatmentPlan patient={p} />}
+          {dental && <Studies patient={p} />}
           {dental ? null : p.vitals ? (
             <div className="vitals">
               <Vital icon="heart" label="Presión" value={p.vitals.bp} unit="mmHg" status={bpHigh ? 'Levemente alta' : 'Normal'} tone={bpHigh ? 'amber' : 'green'} />
@@ -277,6 +284,8 @@ export default function PatientRecord() {
               )}
             </div>
           )}
+
+          {!dental && <Studies patient={p} />}
 
           <ConsultNote patientId={p.id} />
 
@@ -307,6 +316,7 @@ export default function PatientRecord() {
         </div>
       </div>
       {edit && <ClinicalModal patient={p} onClose={() => setEdit(false)} />}
+      {editData && <PatientModal patient={p} onClose={() => setEditData(false)} />}
       {rx && <PrescriptionModal patient={p} onClose={() => setRx(false)} />}
     </>
   );
@@ -315,30 +325,40 @@ export default function PatientRecord() {
 // Vista para recepción y administración: solo datos de contacto y turnos, sin información clínica
 function PatientCard({ p }) {
   const { state, doctorById } = useStore();
-  const visits = state.appointments.filter((a) => a.patientId === p.id).sort((x, y) => toMin(x.start) - toMin(y.start));
+  const [edit, setEdit] = useState(false);
+  const c = coverageOf(p);
+  const visits = [...state.appointments, ...(state.upcoming || [])].filter((a) => a.patientId === p.id)
+    .sort((x, y) => (x.day || '').localeCompare(y.day || '') || toMin(x.start) - toMin(y.start));
   return (
     <>
-      <div className="page-head"><div><h1>{p.name}</h1><p className="muted">Datos administrativos · la historia clínica solo la ven los profesionales</p></div></div>
+      <div className="page-head">
+        <div><h1>{p.name}</h1><p className="muted">Datos administrativos · la historia clínica, el odontograma y los estudios solo los ven los profesionales</p></div>
+        <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" size={15} /> Editar datos</button>
+      </div>
       <section className="card card-pad patient-card">
         <dl className="facts">
           <dt>Historia clínica</dt><dd className="mono">{p.mrn || '…'}</dd>
+          {p.dni && <><dt>DNI</dt><dd className="mono">{p.dni}</dd></>}
           <dt>Edad</dt><dd>{ageOf(p.birth).long} · nac. {fmtDate(p.birth)}</dd>
           <dt>Cobertura</dt><dd>{p.insurance}</dd>
+          <dt>N.º de afiliado</dt><dd className="mono">{c.member || <span className="muted">{c.name === 'Particular' ? '—' : 'sin cargar'}</span>}</dd>
           <dt>Teléfono</dt><dd>{p.phone || '—'}</dd>
+          {p.email && <><dt>Mail</dt><dd>{p.email}</dd></>}
         </dl>
         {visits.length > 0 && (
           <table className="table">
             <tbody>
-              {visits.map((v) => <tr key={v.id}><td>{v.start}–{v.end}</td><td>{doctorById(v.doctorId)?.name || '—'}</td><td>{v.reason}</td><td><StatusChip status={v.status} /></td></tr>)}
+              {visits.map((v) => <tr key={v.id}><td className="nowrap">{v.day ? fmtDate(v.day, { day: 'numeric', month: 'short' }) : 'Hoy'} · {v.start}</td><td>{doctorById(v.doctorId)?.name || '—'}</td><td>{v.reason}</td><td><StatusChip status={v.status} /></td></tr>)}
             </tbody>
           </table>
         )}
       </section>
+      {edit && <PatientModal patient={p} onClose={() => setEdit(false)} />}
     </>
   );
 }
 
 export const STATUS = {
-  done: ['Atendido', 'green'], in_progress: ['En consulta', 'blue'], waiting: ['En espera', 'amber'], booked: ['Reservado', ''], no_show: ['Ausente', 'red'],
+  done: ['Atendido', 'green'], in_progress: ['En consulta', 'blue'], waiting: ['En espera', 'amber'], booked: ['Reservado', ''], no_show: ['Ausente', 'red'], cancelled: ['Cancelado', 'gray'],
 };
 export const StatusChip = ({ status }) => { const [l, t] = STATUS[status] || [status, '']; return <span className={`chip chip-${t}`}>{l}</span>; };

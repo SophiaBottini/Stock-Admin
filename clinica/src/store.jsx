@@ -12,7 +12,7 @@ const VARIANTS = {
     data: { clinic: CLINIC, doctors: DOCTORS, patients: PATIENTS, appointments: APPOINTMENTS, upcoming: UPCOMING, notes: NOTES, prescriptions: PRESCRIPTIONS, labs: LAB_ORDERS },
   },
   dental: {
-    key: 'alivia-odonto-v1', base: '/odonto', doctorId: DENTAL_CURRENT_DOCTOR_ID,
+    key: 'alivia-odonto-v2', base: '/odonto', doctorId: DENTAL_CURRENT_DOCTOR_ID,
     data: { clinic: DENTAL_CLINIC, doctors: DENTAL_DOCTORS, patients: DENTAL_PATIENTS, appointments: DENTAL_APPOINTMENTS, upcoming: DENTAL_UPCOMING, notes: DENTAL_NOTES, prescriptions: DENTAL_PRESCRIPTIONS, labs: DENTAL_LABS },
   },
 };
@@ -40,6 +40,12 @@ export const nowTime = () => {
   return new Intl.DateTimeFormat('en-GB', { timeZone: clockTz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
 };
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+
+// Turnos de un día: hoy están en `appointments`, los demás días en `upcoming`
+export const apptsForDay = (state, day) => (day === todayISO() ? state.appointments : (state.upcoming || []).filter((a) => a.day === day));
+// Turno del mismo profesional que se superpone (sin contar cancelados, ausentes ni el propio turno)
+export const findClash = (state, { day, doctorId, start, end, id }) => apptsForDay(state, day).find((a) =>
+  a.id !== id && a.doctorId === doctorId && a.status !== 'no_show' && a.status !== 'cancelled' && toMin(a.start) < toMin(end) && toMin(start) < toMin(a.end));
 
 // ---------- Reducer compartido por la demo y la app real ----------
 export const nextTicket = (state, doctorId) => {
@@ -85,10 +91,27 @@ export function reducer(state, action) {
     case 'CHECK_IN':
       return {
         ...state,
-        appointments: upd(action.id, (a) => ({ ...a, status: 'waiting', checkIn: nowTime(), ticket: a.ticket || nextTicket(state, a.doctorId) })),
+        appointments: upd(action.id, (a) => ({
+          ...a, status: 'waiting', checkIn: nowTime(), ticket: a.ticket || nextTicket(state, a.doctorId),
+          ...(action.auth ? { auth: action.auth } : {}),
+        })),
       };
     case 'SET_STATUS':
-      return { ...state, appointments: upd(action.id, (a) => ({ ...a, status: action.status })) };
+      return { ...state, ...updBoth(action.id, (a) => ({ ...a, status: action.status })) };
+    case 'UPDATE_APPOINTMENT': {
+      // Puede cambiar de día: sale de la lista donde estaba y entra en la que corresponde
+      const old = [...state.appointments, ...(state.upcoming || [])].find((a) => a.id === action.id);
+      if (!old) return state;
+      const appt = { ...old, ...action.data, day: action.data.day || old.day || todayISO() };
+      const rest = { appointments: state.appointments.filter((a) => a.id !== action.id), upcoming: (state.upcoming || []).filter((a) => a.id !== action.id) };
+      return appt.day === todayISO()
+        ? { ...state, ...rest, appointments: [...rest.appointments, appt] }
+        : { ...state, ...rest, upcoming: [...rest.upcoming, appt] };
+    }
+    case 'ADD_STUDY':
+      return { ...state, patients: state.patients.map((p) => (p.id === action.patientId ? { ...p, studies: [action.study, ...(p.studies || [])] } : p)) };
+    case 'REMOVE_STUDY':
+      return { ...state, patients: state.patients.map((p) => (p.id === action.patientId ? { ...p, studies: (p.studies || []).filter((x) => x.id !== action.id) } : p)) };
     case 'CALL_NEXT': {
       const mine = state.appointments.filter((a) => a.doctorId === action.doctorId);
       const current = mine.find((a) => a.status === 'in_progress');
@@ -169,7 +192,7 @@ export const useStore = () => useContext(StoreContext);
 const demoInitial = ({ data: d }) => ({
   ...d,
   patients: d.patients.map((p) => ({ ...p, clinicalLoaded: true })),
-  upcoming: d.upcoming.map((a) => ({ ...a, day: addDays(todayISO(), 1) })),
+  upcoming: d.upcoming.map((a) => ({ ...a, day: addDays(todayISO(), a.offset || 1) })),
 });
 
 // Roles que se pueden probar en la demo, para mostrar qué ve cada uno
