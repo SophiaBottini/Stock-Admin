@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import Modal from '../components/Modal.jsx';
 import { COVERAGES, coverageOf } from '../data/coverage.js';
@@ -161,16 +161,22 @@ export default function Nomenclador() {
 }
 
 function Liquidacion({ coverage }) {
-  const { state } = useStore();
+  const { state, loadDone } = useStore();
   const [month, setMonth] = useState(todayISO().slice(0, 7));
+  // En la app real, lo realizado en el mes se pide al servidor (incluye pacientes cuya ficha no se abrió)
+  useEffect(() => {
+    if (!loadDone) return;
+    const [y, m] = month.split('-').map(Number);
+    loadDone(`${month}-01`, new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10));
+  }, [loadDone, month]);
   const codes = state.nomenclador?.[coverage] || [];
   const byCode = (c) => codes.find((x) => x.code === c);
   const tokenFor = (p, day) => [...state.appointments, ...(state.upcoming || [])].find((a) => a.patientId === p.id && (a.day || todayISO()) === day && a.auth?.token)?.auth.token;
-  const rows = state.patients.filter((p) => coverageOf(p).name === coverage).flatMap((p) => (p.plan || [])
+  const rows = state.patients.filter((p) => coverageOf(p).name === coverage).flatMap((p) => ((state.doneByPatient ? state.doneByPatient[p.id] : p.plan) || [])
     .filter((i) => i.status === 'realizado' && i.doneAt?.startsWith(month))
     .map((i) => {
       const n = byCode(i.code) || codes.find((x) => x.service === i.service);
-      return { p, i, code: n?.code || '', name: n?.name || serviceById(i.service)?.name || i.service, value: n?.value || 0, copay: n?.copay || 0, token: tokenFor(p, i.doneAt) };
+      return { p, i, code: n?.code || '', name: n?.name || serviceById(i.service)?.name || i.service, value: n?.value || 0, copay: n?.copay || 0, token: tokenFor(p, i.doneAt) || i._token };
     }))
     .sort((a, b) => a.i.doneAt.localeCompare(b.i.doneAt));
   const missing = rows.filter((r) => !r.code).length;

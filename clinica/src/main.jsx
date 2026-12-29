@@ -22,6 +22,9 @@ import './styles.css';
 const SHARE = import.meta.env.VITE_SHARE === '1';
 const SHARE_START = import.meta.env.VITE_SHARE_START || '/demo';
 const Router = SHARE ? HashRouter : BrowserRouter;
+// Portal de clientes (VITE_PORTAL=1): se publica bajo /portal/ en la web de la empresa y arranca en el ingreso
+const PORTAL = import.meta.env.VITE_PORTAL === '1';
+const BASENAME = SHARE ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '') || undefined;
 
 // Las pantallas son las mismas en la demo (datos de ejemplo en el navegador) y en la app real (servidor)
 const screens = [
@@ -41,9 +44,9 @@ const screens = [
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>
-      <Router>
+      <Router basename={BASENAME}>
         <Routes>
-          <Route path="/" element={SHARE ? <Navigate to={SHARE_START} replace /> : <Landing />} />
+          <Route path="/" element={SHARE ? <Navigate to={SHARE_START} replace /> : PORTAL ? <Navigate to="/app" replace /> : <Landing />} />
           <Route path="/presentacion" element={<Landing />} />
           <Route path="/demo" element={<DemoStoreProvider><Layout /></DemoStoreProvider>}>
             {screens}
@@ -63,7 +66,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="equipo" element={<Team />} />
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Route>
-          <Route path="*" element={<Landing />} />
+          <Route path="*" element={PORTAL ? <Navigate to="/app" replace /> : <Landing />} />
         </Routes>
       </Router>
     </AuthProvider>

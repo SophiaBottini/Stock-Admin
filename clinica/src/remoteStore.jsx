@@ -17,17 +17,32 @@ const stamp = (iso, tz) => {
 const mapDoctor = (r) => ({ id: r.id, name: r.name, initials: initials(r.name), specialty: r.specialty, room: r.room, color: r.color, prefix: r.prefix });
 const mapPatient = (r) => ({
   id: r.id, name: r.name, sex: r.sex, birth: r.birth, insurance: r.insurance, phone: r.phone, mrn: r.mrn,
+  dni: r.dni || '', email: r.email || '',
+  coverage: r.coverage && r.coverage.name ? r.coverage : { name: (r.insurance || 'Particular').replace(/ \d+$/, ''), plan: '', member: '' },
   remindersOff: !!r.reminders_off,
   blood: null, conditions: [], allergies: [], meds: [], vitals: null, hba1c: [], labs: [], lastVisit: null, clinicalLoaded: false,
+  teeth: {}, plan: [], studies: [],
+});
+// Datos de la ficha que se cargan al abrirla: una recarga de la lista de pacientes no los pisa
+const CLINICAL_KEYS = ['clinicalLoaded', 'blood', 'conditions', 'allergies', 'meds', 'vitals', 'hba1c', 'labs', 'lastVisit', 'history', 'teeth', 'plan', 'studies'];
+const keepClinical = (fresh, old) => (old?.clinicalLoaded ? { ...fresh, ...Object.fromEntries(CLINICAL_KEYS.map((k) => [k, old[k]])) } : fresh);
+const mapStudy = (r) => ({
+  id: r.id, type: r.kind, date: r.day, tooth: r.tooth, note: r.note, name: r.name, mime: r.mime, size: r.size, fileKey: r.path, by: r.created_by_name || '',
+});
+const patientRow = (p) => ({
+  name: p.name, sex: p.sex || 'X', birth: p.birth || null, insurance: p.insurance || 'Particular', phone: p.phone === '—' ? '' : (p.phone || ''),
+  dni: p.dni || null, email: p.email || null, coverage: p.coverage || {},
 });
 const mapAppt = (r) => ({
   id: r.id, day: r.day, doctorId: r.professional_id, patientId: r.patient_id, start: hhmm(r.start_time), end: hhmm(r.end_time),
   reason: r.reason, status: r.status, mode: r.mode, checkIn: hhmm(r.check_in), ticket: r.ticket,
-  reminder: r.reminder, reminderError: r.reminder_error, confirmation: r.confirmation,
+  reminder: r.reminder, reminderError: r.reminder_error, confirmation: r.confirmation, auth: r.auth || undefined,
 });
 const mapClinic = (c) => ({
   id: c.id, name: c.name, city: c.city, address: c.address || '', phone: c.phone || '',
   remindersAuto: !!c.reminders_auto, reminderHours: c.reminder_hours || 24, reminderText: c.reminder_text || '',
+  specialty: c.specialty || 'medicina',
+  bookingBot: false, // el bot real atiende en el WhatsApp de la clínica; el simulador es solo para la demo
 });
 
 const EMPTY = { clinic: null, doctors: [], patients: [], appointments: [], upcoming: [], notes: {}, prescriptions: [], labs: [] };
@@ -38,7 +53,10 @@ export function RemoteStoreProvider({ children }) {
   const tz = clinic.timezone;
   const clinicId = clinic.id;
   const clinical = membership.role === 'medico';
-  const [state, local] = useReducer(reducer, { ...EMPTY, clinic: mapClinic(clinic) });
+  const [state, localRaw] = useReducer(reducer, { ...EMPTY, clinic: mapClinic(clinic), nomenclador: clinic.nomenclador || {} });
+  // Copia del estado al día después de cada cambio (también las cargas), para mandar al servidor la ficha completa
+  const latest = useRef(state);
+  const local = useCallback((a) => { latest.current = reducer(latest.current, a); localRaw(a); }, []);
   const viewDay = useRef(null); // día que está mirando la pantalla Recordatorios
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -81,7 +99,7 @@ export function RemoteStoreProvider({ children }) {
       type: 'LOAD',
       data: {
         doctors: pros.data.map(mapDoctor),
-        patients: pats.data.map(mapPatient),
+        patients: pats.data.map((r) => keepClinical(mapPatient(r), latest.current.patients.find((x) => x.id === r.id))),
         prescriptions: (rx?.data || []).map((r) => ({ id: r.id, patientId: r.patient_id, doctorId: r.professional_id, drug: r.drug, dose: r.dose, status: r.status, date: stamp(r.created_at, tz) })),
         labs: (labs?.data || []).map((l) => ({ id: l.id, patientId: l.patient_id, test: l.test, status: l.status, flag: l.flag, date: stamp(l.created_at, tz) })),
       },
@@ -127,7 +145,7 @@ export function RemoteStoreProvider({ children }) {
       case 'ADD_PATIENT': {
         const p = a.patient;
         const { data, error: e } = await supabase.from('patients')
-          .insert({ id: p.id, clinic_id: clinicId, name: p.name, sex: p.sex, birth: p.birth, insurance: p.insurance, phone: p.phone === '—' ? '' : p.phone })
+          .insert({ id: p.id, clinic_id: clinicId, ...patientRow(p) })
           .select().single();
         if (e) throw e;
         local({ type: 'MERGE_PATIENT', id: p.id, data: { mrn: data.mrn } });
@@ -136,7 +154,7 @@ export function RemoteStoreProvider({ children }) {
       case 'IMPORT_PATIENTS':
       case 'IMPORT_APPOINTMENTS': {
         // De a 200 por vez; si un lote falla, se informa y se sigue con el resto
-        const row = (p) => ({ id: p.id, clinic_id: clinicId, name: p.name, sex: p.sex || 'X', birth: p.birth || null, insurance: p.insurance || 'Particular', phone: p.phone === '—' ? '' : p.phone, dni: p.dni || null, email: p.email || null });
+        const row = (p) => ({ id: p.id, clinic_id: clinicId, ...patientRow(p) });
         for (let i = 0; i < a.patients.length; i += 200) must(await supabase.from('patients').insert(a.patients.slice(i, i + 200).map(row)));
         const failed = [];
         for (const x of a.appts || []) {
@@ -161,7 +179,29 @@ export function RemoteStoreProvider({ children }) {
       }
       case 'CHECK_IN':
         must(await supabase.rpc('check_in', { appt: a.id }));
+        if (a.auth) must(await supabase.from('appointments').update({ auth: a.auth }).eq('id', a.id));
         return loadAppointments();
+      // Ficha odontológica: se guarda completa (odontograma + plan) en cada cambio
+      case 'SET_TOOTH': case 'ADD_TREATMENT': case 'SET_TREATMENT': case 'REMOVE_TREATMENT': {
+        const p = latest.current.patients.find((x) => x.id === a.patientId);
+        if (!p?.clinicalLoaded) throw new Error('La ficha todavía se estaba cargando. Volvé a hacer el cambio.');
+        must(await supabase.rpc('save_dental', { pid: p.id, teeth: p.teeth || {}, plan: p.plan || [] }));
+        return undefined;
+      }
+      case 'ADD_STUDY': {
+        const x = a.study;
+        must(await supabase.from('studies').insert({
+          id: x.id, clinic_id: clinicId, patient_id: a.patientId, kind: x.type, day: x.date, tooth: x.tooth ? String(x.tooth) : null, note: x.note || '',
+          name: x.name, mime: x.mime, size: x.size, path: x.fileKey, created_by: user.id, created_by_name: x.by || '',
+        }));
+        return undefined;
+      }
+      case 'REMOVE_STUDY':
+        must(await supabase.from('studies').delete().eq('id', a.id));
+        return undefined;
+      case 'SET_NOMENCLADOR':
+        must(await supabase.rpc('set_nomenclador', { p_clinic: clinicId, p_coverage: a.coverage, p_items: a.items }));
+        return undefined;
       case 'SET_STATUS':
         must(await supabase.from('appointments').update({ status: a.status }).eq('id', a.id));
         return undefined;
@@ -209,7 +249,10 @@ export function RemoteStoreProvider({ children }) {
       case 'UPDATE_PATIENT': {
         const d = a.data;
         if ('remindersOff' in d) must(await supabase.rpc('set_reminders_off', { pid: a.id, off: d.remindersOff }));
-        if ('phone' in d) must(await supabase.from('patients').update({ phone: d.phone }).eq('id', a.id));
+        if ('name' in d || 'phone' in d || 'coverage' in d) {
+          const p = latest.current.patients.find((x) => x.id === a.id);
+          if (p) { const { name, sex, birth, insurance, phone, dni, email, coverage } = patientRow(p); must(await supabase.from('patients').update({ name, sex, birth, insurance, phone, dni, email, coverage }).eq('id', a.id)); }
+        }
         return undefined;
       }
       case 'SAVE_CLINIC': {
@@ -247,10 +290,34 @@ export function RemoteStoreProvider({ children }) {
       data: {
         clinicalLoaded: true, blood: c.blood || null, conditions: c.conditions || [], allergies: c.allergies || [], meds: c.meds || [],
         vitals: c.vitals || null, hba1c: c.hba1c || [], labs: c.labs || [], lastVisit: c.last_visit || null, history: data.history || [],
+        teeth: c.teeth || {}, plan: c.plan || [],
       },
     });
+    const st = await supabase.from('studies').select('*').eq('patient_id', pid).order('day', { ascending: false });
+    if (!st.error) local({ type: 'MERGE_PATIENT', id: pid, data: { studies: st.data.map(mapStudy) } });
     if (data.note) local({ type: 'SAVE_NOTE', patientId: pid, note: data.note });
   }, [clinical]);
+
+  // Archivos de estudios: bucket privado «estudios», en una carpeta por clínica y paciente
+  const files = useMemo(() => ({
+    put: async (key, blob, patientId) => {
+      const path = `${clinicId}/${patientId}/${key}`;
+      const { error: e } = await supabase.storage.from('estudios').upload(path, blob, { contentType: blob.type || 'application/octet-stream' });
+      if (e) throw e;
+      return path;
+    },
+    get: async (path) => { const { data, error: e } = await supabase.storage.from('estudios').download(path); if (e) throw e; return data; },
+    del: async (path) => { await supabase.storage.from('estudios').remove([path]); },
+  }), [clinicId]);
+
+  // Liquidación: prestaciones realizadas en un mes de todos los pacientes (también para administración)
+  const loadDone = useCallback(async (from, to) => {
+    const { data, error: e } = await supabase.rpc('done_treatments', { p_clinic: clinicId, p_from: from, p_to: to });
+    if (e) { setError(errorMessage(e)); return; }
+    const byPatient = {};
+    for (const r of data) (byPatient[r.patient_id] ||= []).push(r.item);
+    local({ type: 'LOAD', data: { doneByPatient: byPatient } });
+  }, [clinicId, local]);
 
   const myDoctor = state.doctors.find((d) => d.id === myDoctorId) || null;
   const name = membership.full_name || user.email;
@@ -260,9 +327,9 @@ export function RemoteStoreProvider({ children }) {
     me: { name, initials: initials(name), subtitle: roleLabel, email: user.email },
     myDoctor,
     doctorById: (id) => state.doctors.find((d) => d.id === id),
-    can: { clinical, admin: membership.is_admin, billing: false },
-    loadRecord, loadDay, error, clearError: () => setError(''), reload: loadAll, ready,
-  }), [state, dispatch, name, roleLabel, user.email, myDoctor, clinical, membership.is_admin, loadRecord, loadDay, error, loadAll, ready]);
+    can: { clinical, admin: membership.is_admin, billing: true },
+    loadRecord, loadDay, error, clearError: () => setError(''), reload: loadAll, ready, files, loadDone,
+  }), [files, loadDone, state, dispatch, name, roleLabel, user.email, myDoctor, clinical, membership.is_admin, loadRecord, loadDay, error, loadAll, ready]);
 
   if (!ready) return <div className="auth-screen"><div className="spinner" aria-label="Cargando" /></div>;
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

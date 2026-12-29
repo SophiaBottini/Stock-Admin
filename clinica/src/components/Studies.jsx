@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Modal from './Modal.jsx';
-import { delFile, getFile, putFile } from '../lib/files.js';
+import * as localFiles from '../lib/files.js';
+
+// Dónde viven los archivos: en la demo, en este navegador; en la app real, en la nube (lo da el store)
+const useFiles = () => useStore().files || { put: async (key, blob) => { await localFiles.putFile(key, blob); return key; }, get: localFiles.getFile, del: localFiles.delFile };
 import { fmtDate, todayISO, uid, useStore } from '../store.jsx';
 
 export const STUDY_TYPES = [
@@ -30,11 +33,12 @@ const guessType = (name, mime) => {
 
 // URL para mostrar el archivo: los de ejemplo vienen con la app; los subidos, de IndexedDB
 function useFileUrl(study) {
+  const files = useFiles();
   const [url, setUrl] = useState(study.src ? `${import.meta.env.BASE_URL}${study.src}` : null);
   useEffect(() => {
     if (study.src || !study.fileKey) return undefined;
     let u; let alive = true;
-    getFile(study.fileKey).then((blob) => { if (alive && blob) { u = URL.createObjectURL(blob); setUrl(u); } }).catch(() => {});
+    files.get(study.fileKey).then((blob) => { if (alive && blob) { u = URL.createObjectURL(blob); setUrl(u); } }).catch(() => {});
     return () => { alive = false; if (u) URL.revokeObjectURL(u); };
   }, [study.src, study.fileKey]);
   return url;
@@ -84,6 +88,7 @@ function Viewer({ study, onClose, onDelete }) {
 
 function UploadModal({ files, onClose, patient }) {
   const { dispatch, me } = useStore();
+  const store = useFiles();
   const [items, setItems] = useState(() => files.map((f) => ({ file: f, type: guessType(f.name, f.type), date: todayISO(), tooth: '', note: '' })));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -92,8 +97,7 @@ function UploadModal({ files, onClose, patient }) {
     setBusy(true); setError('');
     try {
       for (const it of items) {
-        const fileKey = uid();
-        await putFile(fileKey, it.file);
+        const fileKey = await store.put(uid(), it.file, patient.id);
         dispatch({ type: 'ADD_STUDY', patientId: patient.id, study: {
           id: uid(), type: it.type, date: it.date, tooth: it.tooth || null, note: it.note.trim(), name: it.file.name, mime: it.file.type || 'application/octet-stream', size: it.file.size, fileKey, by: me.name,
         } });
@@ -101,7 +105,7 @@ function UploadModal({ files, onClose, patient }) {
       onClose();
     } catch {
       setBusy(false);
-      setError('No se pudo guardar el archivo en este navegador. Probá con uno más liviano.');
+      setError(store === null ? '' : 'No se pudo guardar el archivo. Revisá la conexión o probá con uno más liviano.');
     }
   };
   return (
@@ -127,6 +131,7 @@ function UploadModal({ files, onClose, patient }) {
 
 export default function Studies({ patient }) {
   const { dispatch } = useStore();
+  const store = useFiles();
   const input = useRef(null);
   const [group, setGroup] = useState('all');
   const [open, setOpen] = useState(null);
@@ -146,7 +151,7 @@ export default function Studies({ patient }) {
   };
   const remove = async (s) => {
     dispatch({ type: 'REMOVE_STUDY', patientId: patient.id, id: s.id });
-    if (s.fileKey) delFile(s.fileKey).catch(() => {});
+    if (s.fileKey) Promise.resolve(store.del(s.fileKey)).catch(() => {});
     setOpen(null);
   };
 
