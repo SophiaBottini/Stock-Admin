@@ -91,7 +91,7 @@ export default function Layout() {
         </button>
 
         {NAV.map((s) => {
-          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly) && !(!dental && i.dentalOnly));
+          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly) && !(!dental && i.dentalOnly) && !(i.to === '/bot' && state.clinic.bookingBot === false));
           if (!items.length) return null;
           return (
           <nav key={s.section}>
@@ -131,7 +131,7 @@ export default function Layout() {
                 <div className="seg">{Object.entries(DEMO_ROLES).map(([k, r]) => <button key={k} className={role === k ? 'active' : ''} onClick={() => setRole(k)}>{r.label}</button>)}</div>
               </div>
             )}
-            {mode === 'demo' && <span className="demo-badge" title="Datos de ejemplo">Demo</span>}
+            {mode === 'demo' && <span className="demo-badge" title={state.clinic.preparedFor ? `Demo preparada para ${state.clinic.name} por Cardo Software. Pacientes y turnos ficticios.` : 'Datos de ejemplo'}>Demo{state.clinic.preparedFor && <span className="demo-extra"> · pacientes ficticios</span>}</span>}
             <button className="btn btn-primary" onClick={() => setNewAppt(true)}><Icon name="calendar" size={15} /> <span>Nuevo turno</span></button>
           </div>
         </header>

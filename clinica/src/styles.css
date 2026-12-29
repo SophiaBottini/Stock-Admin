@@ -605,3 +605,18 @@ a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .wa-input input { flex: 1; border: 0; border-radius: 20px; padding: 10px 14px; font-size: 16px; }
 .wa-input .btn { border-radius: 50%; width: 42px; height: 42px; padding: 0; justify-content: center; }
 @media (max-width: 900px) { .bot-layout { grid-template-columns: minmax(0, 1fr); } .phone { height: 560px; } }
+@media (max-width: 900px) { .demo-extra { display: none; } }
+
+/* ---------- Importar desde Excel ---------- */
+.import-kind { margin-bottom: 12px; }
+.import-steps { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 4px; color: var(--muted); }
+.import-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.import-input textarea { width: 100%; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical; white-space: pre; }
+.import-side { display: grid; gap: 6px; }
+.import-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.import-summary .pill { border: 1px solid transparent; cursor: pointer; text-transform: none; }
+.import-summary .pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); }
+.import-table { max-height: 320px; overflow: auto; border: 1px solid var(--line-2); border-radius: 10px; margin-top: 6px; }
+.import-table td, .import-table th { padding: 7px 10px; }
+.import-done { text-align: center; display: grid; gap: 8px; justify-items: center; padding: 8px 0; }
+@media (max-width: 700px) { .import-input { grid-template-columns: minmax(0, 1fr); } .import-side { grid-auto-flow: column; justify-content: start; } }

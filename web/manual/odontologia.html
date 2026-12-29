@@ -83,7 +83,7 @@
 
   <nav class="toc" aria-label="Secciones">
     <div class="wrap">
-      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#pacientes-alta">4. Pacientes y token</a><a href="#turnos">5. Turnos</a><a href="#ficha">6. Ficha</a><a href="#odontograma">7. Odontograma</a><a href="#plan">8. Plan</a><a href="#estudios">9. Estudios</a><a href="#evolucion">10. Evolución y recetas</a><a href="#whatsapp">11. WhatsApp</a><a href="#facturacion">12. Facturación</a><a href="#nomenclador">13. Nomenclador</a><a href="#preguntas">Preguntas</a>
+      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#pacientes-alta">4. Pacientes y token</a><a href="#turnos">5. Turnos</a><a href="#ficha">6. Ficha</a><a href="#odontograma">7. Odontograma</a><a href="#plan">8. Plan</a><a href="#estudios">9. Estudios</a><a href="#evolucion">10. Evolución y recetas</a><a href="#whatsapp">11. WhatsApp</a><a href="#facturacion">12. Facturación</a><a href="#nomenclador">13. Nomenclador</a><a href="#importar">14. Importar desde Excel</a><a href="#preguntas">Preguntas</a>
     </div>
   </nav>
 
@@ -281,6 +281,20 @@
       <figure><img src="img/16-nomenclador.jpg" alt="Pantalla de nomenclador con los códigos de OSDE, su descripción, la prestación vinculada, el valor y el coseguro" loading="lazy" /><figcaption>Los códigos de cada obra social, editables.</figcaption></figure>
       <figure><img src="img/17-liquidacion.jpg" alt="Liquidación del mes de OSDE con las prestaciones realizadas, código, pieza, token y valor" loading="lazy" /><figcaption>La liquidación del mes, lista para exportar.</figcaption></figure>
       <p class="note">En la demo, los códigos y valores de OSDE son ilustrativos. Cada consultorio carga los de su convenio.</p>
+    </section>
+
+    <section id="importar">
+      <h2>14. Pasar tus pacientes y tu agenda desde Excel</h2>
+      <p class="lead">Si venís de otro sistema o de una planilla, lo podés cargar vos mismo, sin costo. Si preferís, lo hacemos nosotros.</p>
+      <ol class="steps">
+        <li>Exportá tus pacientes (y, si querés, los turnos futuros) del sistema que usás hoy a Excel. Si no tenés de dónde exportar, tocá <strong>Plantilla</strong> y completala.</li>
+        <li>En <strong>Pacientes</strong>, tocá <strong>Importar desde Excel</strong>. Para la agenda, en <strong>Turnos</strong>, tocá <strong>Importar agenda</strong>.</li>
+        <li>En el Excel, seleccioná la tabla con los títulos (Ctrl+A), copiala (Ctrl+C) y pegala en el recuadro. También podés guardar el Excel como CSV y subirlo. Las columnas pueden estar en cualquier orden: el sistema las reconoce por el título.</li>
+        <li>Revisá la vista previa: <strong>Lista</strong> se importa; <strong>Con aviso</strong> se importa pero le falta algún dato (por ejemplo, la fecha de nacimiento); <strong>Error</strong> no se importa y dice por qué; <strong>Se omite</strong> son pacientes que ya están cargados o turnos pasados.</li>
+        <li>Tocá <strong>Importar</strong>. Las filas con error las corregís en la planilla y la volvés a importar: lo que ya entró se omite solo.</li>
+      </ol>
+      <figure><img src="img/18-importar.jpg" alt="Importar pacientes desde Excel: la tabla pegada, la vista previa con filas listas, con aviso, con error y omitidas" loading="lazy" /><figcaption>La vista previa avisa qué se importa y qué hay que corregir.</figcaption></figure>
+      <p class="note">Al importar turnos, los pacientes que no están cargados se registran solos con el nombre, el DNI y el celular de la planilla. El profesional se reconoce por el nombre o el apellido; si no existe en el sistema, la fila queda con error.</p>
     </section>
 
     <section id="preguntas">

@@ -87,7 +87,7 @@ function Bubble({ m, onPick, disabled }) {
 export default function Bot() {
   const { state, base, doctorById } = useStore();
   const dental = state.clinic.specialty === 'odontologia';
-  const services = dental ? DENTAL_BOT_SERVICES : MEDICAL_BOT_SERVICES;
+  const services = state.clinic.botServices || (dental ? DENTAL_BOT_SERVICES : MEDICAL_BOT_SERVICES);
   const known = state.patients.find((p) => normalizePhone(p.phone));
   const [who, setWho] = useState('new');
   const [handoffs, setHandoffs] = useState([]);
@@ -103,7 +103,7 @@ export default function Bot() {
     clinic: { name: state.clinic.name, address: state.clinic.address, phone: state.clinic.phone },
     doctors: state.doctors.map((d) => ({ id: d.id, name: d.name, specialty: d.specialty })),
     services: dental ? services : services.map((s) => ({ ...s })),
-    coverages: COVERAGES.filter((c) => !['Particular', 'Otra'].includes(c.name)).map((c) => c.name),
+    coverages: state.clinic.botCoverages || COVERAGES.filter((c) => !['Particular', 'Otra'].includes(c.name)).map((c) => c.name),
     adapter,
   }), [adapter, state.clinic, state.doctors, dental, services]);
 
