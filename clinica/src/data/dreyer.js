@@ -45,6 +45,7 @@ export function dreyerData(data) {
       address: 'Godoy Cruz 41, San Isidro',
       phone: '',
       preparedFor: true,
+      bookingBot: false, // el consultorio pidió que el bot solo mande los recordatorios
       botServices: BOT_SERVICES,
       botCoverages: ['OSDE', 'Swiss Medical'],
     },

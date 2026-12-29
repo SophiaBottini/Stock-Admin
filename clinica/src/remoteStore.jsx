@@ -133,6 +133,23 @@ export function RemoteStoreProvider({ children }) {
         local({ type: 'MERGE_PATIENT', id: p.id, data: { mrn: data.mrn } });
         return;
       }
+      case 'IMPORT_PATIENTS':
+      case 'IMPORT_APPOINTMENTS': {
+        // De a 200 por vez; si un lote falla, se informa y se sigue con el resto
+        const row = (p) => ({ id: p.id, clinic_id: clinicId, name: p.name, sex: p.sex || 'X', birth: p.birth || null, insurance: p.insurance || 'Particular', phone: p.phone === '—' ? '' : p.phone, dni: p.dni || null, email: p.email || null });
+        for (let i = 0; i < a.patients.length; i += 200) must(await supabase.from('patients').insert(a.patients.slice(i, i + 200).map(row)));
+        const failed = [];
+        for (const x of a.appts || []) {
+          const { error: e } = await supabase.from('appointments').insert({
+            id: x.id, clinic_id: clinicId, professional_id: x.doctorId, patient_id: x.patientId, day: x.day,
+            start_time: x.start, end_time: x.end, reason: x.reason, mode: 'presencial', created_by: user.id,
+          });
+          if (e) failed.push(x);
+        }
+        await loadAll();
+        if (failed.length) throw new Error(`${failed.length} turnos no se pudieron importar porque se superponen con otros.`);
+        return undefined;
+      }
       case 'ADD_APPOINTMENT': {
         const x = a.appt;
         must(await supabase.from('appointments').insert({
@@ -208,7 +225,7 @@ export function RemoteStoreProvider({ children }) {
       default:
         return undefined;
     }
-  }, [clinicId, tz, user.id, myDoctorId, loadAppointments]);
+  }, [clinicId, tz, user.id, myDoctorId, loadAppointments, loadAll]);
 
   const dispatch = useCallback((a) => {
     local(a);

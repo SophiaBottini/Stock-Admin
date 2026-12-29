@@ -91,7 +91,7 @@ export default function Layout() {
         </button>
 
         {NAV.map((s) => {
-          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly) && !(!dental && i.dentalOnly));
+          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly) && !(!dental && i.dentalOnly) && !(i.to === '/bot' && state.clinic.bookingBot === false));
           if (!items.length) return null;
           return (
           <nav key={s.section}>

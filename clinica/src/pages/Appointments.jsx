@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import Schedule from '../components/Schedule.jsx';
 import AppointmentModal from '../components/AppointmentModal.jsx';
+import ImportModal from '../components/ImportModal.jsx';
 import { useArrival } from '../components/ArrivalModal.jsx';
 import { needsToken } from '../data/coverage.js';
 import { addDays, apptsForDay, fmtDate, todayISO, toMin, useStore } from '../store.jsx';
@@ -12,6 +13,7 @@ import { STATUS, StatusChip } from './PatientRecord.jsx';
 const mondayOf = (iso) => { const wd = (new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7; return addDays(iso, -wd); };
 
 export default function Appointments() {
+  const [importing, setImporting] = useState(false);
   const { state, dispatch, base, doctorById, mode, loadDay } = useStore();
   const today = todayISO();
   const DOCTORS = state.doctors;
@@ -37,7 +39,9 @@ export default function Appointments() {
     <>
       <div className="page-head">
         <div><h1>Turnos</h1><p className="muted">Agenda por profesional. Tocá un turno para editarlo, reprogramarlo o cancelarlo.</p></div>
+        <button className="btn" onClick={() => setImporting(true)}><Icon name="upload" size={15} /> Importar agenda</button>
       </div>
+      {importing && <ImportModal initial="appointments" onClose={() => setImporting(false)} />}
 
       <div className="agenda-bar">
         <div className="tabs" role="tablist" aria-label="Profesional">

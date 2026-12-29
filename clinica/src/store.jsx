@@ -70,6 +70,13 @@ export function reducer(state, action) {
       return { ...state, ...action.data };
     case 'ADD_PATIENT':
       return { ...state, patients: [...state.patients, action.patient] };
+    case 'IMPORT_PATIENTS':
+      return { ...state, patients: [...state.patients, ...action.patients] };
+    case 'IMPORT_APPOINTMENTS': {
+      const today = todayISO();
+      const appts = action.appts.map((a) => (a.day === today ? { ...a, day: undefined } : a));
+      return { ...state, patients: [...state.patients, ...action.patients], appointments: [...state.appointments, ...appts.filter((a) => !a.day)], upcoming: [...(state.upcoming || []), ...appts.filter((a) => a.day)] };
+    }
     case 'MERGE_PATIENT':
       return { ...state, patients: state.patients.map((p) => (p.id === action.id ? { ...p, ...action.data } : p)) };
     case 'ADD_APPOINTMENT':
@@ -242,6 +249,7 @@ export function DemoStoreProvider({ children, variant = 'medical' }) {
 
 // ---------- Utilidades de presentación ----------
 export function ageOf(birth) {
+  if (!birth) return { n: null, label: '—', long: 'Sin fecha de nac.' };
   const b = new Date(`${birth}T12:00:00`);
   const now = new Date();
   let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
@@ -252,7 +260,7 @@ export function ageOf(birth) {
     : { n: Math.floor(months / 12), label: `${Math.floor(months / 12)} a`, long: `${Math.floor(months / 12)} años` };
 }
 
-export const isChild = (p) => ageOf(p.birth).n < 14 || ageOf(p.birth).label.endsWith('m');
+export const isChild = (p) => !!p.birth && (ageOf(p.birth).n < 14 || ageOf(p.birth).label.endsWith('m'));
 
 export const initials = (name) => name.replace(/^(Dra?\.)\s*/, '').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 

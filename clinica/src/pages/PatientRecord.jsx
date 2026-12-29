@@ -222,7 +222,7 @@ export default function PatientRecord() {
           <section className="card profile">
             <div className="profile-avatar"><Avatar text={initials(p.name)} size="xl" />{today?.status === 'in_progress' && <i className="online" />}</div>
             <h2>{p.name}</h2>
-            <p className="muted small">{p.sex === 'F' ? 'Mujer' : p.sex === 'M' ? 'Varón' : '—'} · {age.long} · nac. {fmtDate(p.birth)}</p>
+            <p className="muted small">{p.sex === 'F' ? 'Mujer' : p.sex === 'M' ? 'Varón' : '—'} · {age.long}{p.birth ? ` · nac. ${fmtDate(p.birth)}` : ''}</p>
             <div className="tags center">
               {p.mrn && <span className="chip chip-blue">{p.mrn}</span>}
               <span className="chip chip-violet">{p.insurance}</span>

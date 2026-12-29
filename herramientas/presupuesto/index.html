@@ -128,9 +128,14 @@
         <label>Implementación, pago único (sin IVA)<input id="setup" name="setup" inputmode="numeric" value="120.000" /></label>
         <div class="two">
           <label>Bonificación implementación (%)<input id="setupDisc" name="setupDisc" type="number" min="0" max="100" value="100" /></label>
-          <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="migrate" checked /> Migrar su agenda</label>
+          <label>Migración de datos
+            <select id="mig" name="mig"><option value="both">Ofrecer las dos opciones</option><option value="self">La hace el consultorio (gratis)</option><option value="cardo">La hacemos nosotros (se cobra)</option></select>
+          </label>
         </div>
+        <label>Migración hecha por nosotros, pago único (sin IVA)<input id="migPrice" name="migPrice" inputmode="numeric" value="150.000" /></label>
         <label class="check"><input type="checkbox" name="whatsapp" checked /> Conectar su WhatsApp (recordatorios automáticos)</label>
+        <label class="check"><input type="checkbox" name="booking" checked /> Bot que da turnos por WhatsApp</label>
+        <span class="hint" id="valueHint"></span>
         <span class="hint">Con implementación en 0 aparece como «bonificada».</span>
       </fieldset>
 
@@ -230,7 +235,7 @@
   <script>
   (function () {
     var SITE = { whatsapp: '5491134745947', email: '' };
-    var KEY = 'cardo-presupuesto-v4';
+    var KEY = 'cardo-presupuesto-v5';
     var f = document.getElementById('f');
     var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
     var money = function (n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); };
@@ -258,7 +263,7 @@
         'Carpeta de estudios por paciente: panorámicas, radiografías, fotos y PDF',
         'Evoluciones, antecedentes, alergias y recetas',
         'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
-        'Bot de WhatsApp las 24 horas: da turnos, registra pacientes nuevos y recuerda cada turno; el paciente confirma, cancela o cambia solo',
+        'BOT',
         'Accesos separados para profesionales y recepción, sin cargo por usuario',
         'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
         'Reportes de turnos, ausencias y facturación',
@@ -272,7 +277,7 @@
         'Historia clínica con antecedentes, alergias, medicación y evoluciones',
         'Recetas, pedidos de laboratorio y carpeta de estudios por paciente',
         'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
-        'Bot de WhatsApp las 24 horas: da turnos, registra pacientes nuevos y recuerda cada turno; el paciente confirma, cancela o cambia solo',
+        'BOT',
         'Accesos separados para profesionales, recepción y administración, sin cargo por usuario',
         'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
         'Reportes de turnos, ausencias y facturación',
@@ -284,7 +289,7 @@
 
     var read = function () {
       var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
-      d.founder = f.founder.checked; d.migrate = f.migrate.checked; d.whatsapp = f.whatsapp.checked; return d;
+      d.founder = f.founder.checked; d.whatsapp = f.whatsapp.checked; d.booking = f.booking.checked; return d;
     };
 
     var autoPrice = true;
@@ -325,39 +330,51 @@
       var V = [
         ['Sistema de gestión: agenda, ficha clínica' + (d.product === 'clinica' ? '' : ' y odontograma') + ', obras sociales y reportes', 'Precio de mercado por profesional: $ 25.900 × ' + pros, 25900 * pros],
         ['Bot de WhatsApp: recordatorio, confirmación y cancelación automática de turnos', 'Se cobra como módulo aparte', 34800],
-        ['Bot que da turnos por WhatsApp las 24 horas: el paciente elige día y horario, se registra y cancela o cambia solo', 'Asistente virtual: otros sistemas lo cobran $ 10.000 × profesional', 10000 * pros],
+        d.booking ? ['Bot que da turnos por WhatsApp las 24 horas: el paciente elige día y horario, se registra y cancela o cambia solo', 'Asistente virtual: otros sistemas lo cobran $ 10.000 × profesional', 10000 * pros] : null,
         ['Servidor en la nube con copias de seguridad diarias', 'Valor de referencia: USD 25 por mes', Math.round(25 * rate)],
         ['Soporte de lunes a viernes de 9 a 18 por WhatsApp, con el equipo que desarrolla el sistema', 'Valor de referencia', 30000],
         ['Nomenclador de obras sociales y liquidación mensual', 'Incluido', 0],
       ];
+      V = V.filter(Boolean);
       var vTotal = V.reduce(function (a, v) { return a + v[2]; }, 0);
       var vrows = V.map(function (v) { return '<tr><td>' + v[0] + '<small>' + v[1] + '</small></td><td class="r' + (v[2] ? '' : ' inc') + '">' + (v[2] ? money(v[2]) : 'Incluido') + '</td></tr>'; }).join('');
       vrows += '<tr class="tot"><td class="lbl">Valor total por mes</td><td class="r">' + money(vTotal) + ' + IVA</td></tr>';
       vrows += '<tr class="tot"><td class="lbl">Su abono con ' + product + '</td><td class="r">' + money(list) + ' + IVA</td></tr>';
       if (vTotal > list) vrows += '<tr class="save"><td>Usted recibe por mes, sin pagarlo</td><td class="r">' + money(vTotal - list) + ' + IVA</td></tr>';
       document.getElementById('valueRows').innerHTML = vrows;
+      // Si lo incluido no supera el abono, la comparación juega en contra: no se muestra
+      document.querySelector('table.value').hidden = vTotal <= list; document.querySelector('[data-k="valueAfter"]').hidden = vTotal <= list;
+      var vh = document.getElementById('valueHint'); if (vh) vh.textContent = vTotal <= list ? 'La tabla «Lo que vale todo lo que incluye» no aparece: con estas opciones suma ' + money(vTotal) + ', menos que el abono.' : '';
       $('valueAfter').textContent = (Number(d.setupDisc) || 0) >= 100 ? '' : 'Además, la implementación (' + money(num(d.setup) || 120000) + ' + IVA) ' + ((Number(d.setupDisc) || 0) >= 100 || !num(d.setup) ? 'va bonificada al 100 %.' : 'tiene una bonificación del ' + (Number(d.setupDisc) || 0) + ' %.');
 
       var setup = num(d.setup);
       var sdisc = Math.min(100, Math.max(0, Number(d.setupDisc) || 0));
       var setupNet = setup * (1 - sdisc / 100);
       var items = ['<li>Puesta en la nube del consultorio: profesionales, horarios, prestaciones, precios y obras sociales.</li>'];
-      if (d.migrate) items.push('<li>Migración de su agenda actual (turnos futuros) y de su lista de pacientes desde el sistema, planilla o calendario que usa hoy.</li>');
-      if (d.whatsapp) items.push('<li>Conexión de su número de WhatsApp a Meta y configuración del bot de turnos y los recordatorios.</li>');
+      if (d.whatsapp) items.push('<li>Conexión de su número de WhatsApp a Meta y configuración ' + (d.booking ? 'del bot de turnos y los recordatorios' : 'de los recordatorios automáticos') + '.</li>');
       items.push('<li>Capacitación al equipo (profesionales y recepción) y acompañamiento durante el primer mes.</li>');
       var srows = '<tr><td>Implementación<ul style="margin:6px 0 0;padding-left:16px;font-size:12.5px;color:#64748b">' + items.join('') + '</ul></td><td class="r">' + (setup > 0 ? money(setup) : '<span class="neg"><strong>Bonificada</strong></span>') + '</td></tr>';
       if (setup > 0 && sdisc >= 100) srows = srows.replace('<td class="r">' + money(setup) + '</td>', '<td class="r"><s style="color:#94a3b8">' + money(setup) + '</s><br><span class="neg"><strong>Bonificada 100 %</strong></span></td>');
       else if (setup > 0 && sdisc > 0) srows += '<tr><td>Bonificación (' + sdisc + ' %)</td><td class="r neg">− ' + money(setup - setupNet) + '</td></tr>';
       if (setup > 0 && sdisc < 100) srows += '<tr class="tot"><td class="lbl">IVA 21 %</td><td class="r">' + money(setupNet * 0.21) + '</td></tr><tr class="grand"><td>Total implementación</td><td class="r">' + money(setupNet * 1.21) + '</td></tr>';
+      // Migración: el consultorio la hace solo con el importador (gratis) o la hacemos nosotros (se cobra)
+      var mig = d.mig || 'both', migPrice = num(d.migPrice) || 150000;
+      var selfTxt = '<b>Opción A · La hace el consultorio, sin costo:</b> el sistema trae un importador de Excel para pacientes y turnos futuros, con plantilla y guía paso a paso.';
+      var cardoTxt = '<b>Opción B · La hacemos nosotros:</b> pasamos sus pacientes, turnos futuros y obras sociales desde el sistema o planilla que usa hoy, y revisamos que no falte nada.';
+      var ulStyle = '<ul style="margin:6px 0 0;padding-left:16px;font-size:12.5px;color:#64748b">';
+      if (mig === 'both') srows += '<tr><td>Migración de sus datos' + ulStyle + '<li>' + selfTxt + '</li><li>' + cardoTxt + '</li></ul></td><td class="r">A: <span class="neg"><strong>Sin costo</strong></span><br>B: ' + money(migPrice) + ' + IVA</td></tr>';
+      else if (mig === 'self') srows += '<tr><td>Migración de sus datos' + ulStyle + '<li>' + selfTxt + '</li></ul></td><td class="r"><span class="neg"><strong>Sin costo</strong></span></td></tr>';
+      else srows += '<tr><td>Migración de sus datos (pago único)' + ulStyle + '<li>' + cardoTxt.replace('<b>Opción B · La hacemos nosotros:</b> ', '') + '</li></ul></td><td class="r">' + money(migPrice) + '</td></tr><tr class="tot"><td class="lbl">IVA 21 %</td><td class="r">' + money(migPrice * 0.21) + '</td></tr><tr class="grand"><td>Total migración</td><td class="r">' + money(migPrice * 1.21) + '</td></tr>';
       document.getElementById('setupRows').innerHTML = srows;
 
-      document.getElementById('includes').innerHTML = INCLUDES[d.product === 'clinica' ? 'clinica' : 'odonto'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+      var BOT = d.booking ? 'Bot de WhatsApp las 24 horas: da turnos, registra pacientes nuevos y recuerda cada turno; el paciente confirma, cancela o cambia solo' : 'Bot de WhatsApp: recordatorio automático de cada turno; el paciente confirma o cancela con un botón y la agenda se actualiza sola';
+      document.getElementById('includes').innerHTML = INCLUDES[d.product === 'clinica' ? 'clinica' : 'odonto'].map(function (t) { return t === 'BOT' ? BOT : t; }).map(function (t) { return '<li>' + t + '</li>'; }).join('');
       var terms = [
         'Precios en pesos argentinos, más IVA. Se facturan por mes adelantado y se pagan por transferencia o Mercado Pago.',
         'Los precios se actualizan cada 3 meses según el índice de precios al consumidor (INDEC), con aviso previo.',
         'Sin permanencia mínima: se puede dar de baja avisando con 30 días de anticipación.',
         'Los datos son del consultorio: ante una baja se entregan exportados (pacientes, turnos y fichas).',
-        'Bot de WhatsApp incluido: hasta 500 recordatorios por mes (por encima se cotiza aparte); las charlas para dar turnos no tienen límite. Los mensajes salen desde el número del consultorio.',
+        'Bot de WhatsApp incluido: hasta 500 recordatorios por mes (por encima se cotiza aparte)' + (d.booking ? '; las charlas para dar turnos no tienen límite' : '') + '. Los mensajes salen desde el número del consultorio.',
         (num(d.setup) && (Number(d.setupDisc) || 0) < 100) ? 'La implementación se abona una sola vez, al confirmar.' : '',
         'Puesta en marcha: ' + (d.start || 'a coordinar') + '.',
       ];
@@ -380,7 +397,8 @@
         disc > 0
           ? '• Abono: ' + money(net) + ' + IVA por mes los primeros ' + months + ' meses (precio fundador, ' + disc + ' % off). Después, ' + money(list) + ' + IVA.'
           : '• Abono: ' + money(list) + ' + IVA por mes.',
-        '• Implementación (pago único' + (d.migrate ? ', con migración de tu agenda' : '') + (d.whatsapp ? ' y conexión de tu WhatsApp' : '') + '): ' + (setup > 0 ? money(setup) + ' + IVA' : 'bonificada'),
+        '• Implementación (pago único' + (d.whatsapp ? ', con conexión de tu WhatsApp' : '') + '): ' + (setup > 0 && (Number(d.setupDisc) || 0) < 100 ? money(setup) + ' + IVA' : 'sin costo'),
+        (d.mig || 'both') === 'cardo' ? '• Migración de tus datos, la hacemos nosotros: ' + money(num(d.migPrice) || 150000) + ' + IVA' : (d.mig === 'self' ? '• Migración: la hacés vos con el importador de Excel, sin costo.' : '• Migración: la podés hacer vos con el importador de Excel, sin costo, o la hacemos nosotros por ' + money(num(d.migPrice) || 150000) + ' + IVA.'),
         '• Incluye agenda por profesional, ficha con odontograma, estudios, obras sociales con token y recordatorios por WhatsApp sin costo extra.',
         '• Sin permanencia. Válido hasta el ' + fmtDate(addDays(date, Number(d.valid) || 15)) + '.',
         '',
@@ -396,7 +414,7 @@
       var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (saved) {
         Object.keys(saved).forEach(function (k) { if (f[k] && ['founder','migrate','whatsapp'].indexOf(k) < 0) f[k].value = saved[k]; });
-        f.founder.checked = saved.founder !== false; f.migrate.checked = saved.migrate !== false; f.whatsapp.checked = saved.whatsapp !== false;
+        f.founder.checked = saved.founder !== false; f.whatsapp.checked = saved.whatsapp !== false; f.booking.checked = saved.booking !== false;
         autoPrice = saved.autoPrice !== false;
       }
     } catch (e) {}
@@ -454,7 +472,7 @@
     });
     document.getElementById('reset').addEventListener('click', function () {
       ['clinic', 'contact', 'city', 'phone', 'note'].forEach(function (k) { f[k].value = ''; });
-      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 100; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.minUsd.value = 200; f.usd.value = 1655; f.valid.value = 15; f.founder.checked = true;
+      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 100; f.mig.value = 'both'; f.migPrice.value = '150.000'; f.whatsapp.checked = true; f.booking.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.minUsd.value = 200; f.usd.value = 1655; f.valid.value = 15; f.founder.checked = true;
       f.start.value = 'A coordinar con el consultorio'; f.date.value = todayISO(); autoPrice = true; render(); f.clinic.focus();
     });
     render();
