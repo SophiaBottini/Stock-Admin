@@ -120,7 +120,7 @@
         </div>
         <label>Implementación, pago único (sin IVA)<input id="setup" name="setup" inputmode="numeric" value="120.000" /></label>
         <div class="two">
-          <label>Bonificación implementación (%)<input id="setupDisc" name="setupDisc" type="number" min="0" max="100" value="50" /></label>
+          <label>Bonificación implementación (%)<input id="setupDisc" name="setupDisc" type="number" min="0" max="100" value="100" /></label>
           <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="migrate" checked /> Migrar su agenda</label>
         </div>
         <label class="check"><input type="checkbox" name="whatsapp" checked /> Conectar su WhatsApp (recordatorios automáticos)</label>
@@ -217,7 +217,7 @@
   <script>
   (function () {
     var SITE = { whatsapp: '5491134745947', email: '' };
-    var KEY = 'cardo-presupuesto-v2';
+    var KEY = 'cardo-presupuesto-v3';
     var f = document.getElementById('f');
     var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
     var money = function (n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); };
@@ -226,11 +226,12 @@
     var fmtDate = function (iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }); };
     var addDays = function (iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
-    // Precios de lista: los mismos que la web
+    // Precio: $45.000 + IVA cada 2 profesionales (se redondea para arriba)
+    var PER_PAIR = 45000;
     var plan = function (pros) {
-      if (pros <= 2) return { name: 'Plan Consultorio', range: 'hasta 2 profesionales', price: 45000 };
-      if (pros <= 6) return { name: 'Plan Clínica', range: 'de 3 a 6 profesionales', price: 95000 };
-      return { name: 'Plan Centro', range: '7 profesionales o más', price: 95000 + (pros - 6) * 14000, custom: true };
+      var pairs = Math.max(1, Math.ceil(pros / 2));
+      if (pros <= 2) return { name: 'Plan Consultorio', range: 'hasta 2 profesionales', price: PER_PAIR };
+      return { name: 'Plan Clínica', range: pairs + ' módulos de 2 profesionales ($ 45.000 c/u)', price: pairs * PER_PAIR };
     };
 
     var INCLUDES = {
@@ -419,7 +420,7 @@
     });
     document.getElementById('reset').addEventListener('click', function () {
       ['clinic', 'contact', 'city', 'phone', 'note'].forEach(function (k) { f[k].value = ''; });
-      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 50; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.valid.value = 15; f.founder.checked = true;
+      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 100; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.valid.value = 15; f.founder.checked = true;
       f.start.value = 'A coordinar con el consultorio'; f.date.value = todayISO(); autoPrice = true; render(); f.clinic.focus();
     });
     render();
