@@ -1,5 +1,7 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
+  "framework": null,
+  "installCommand": "echo sin dependencias",
+  "buildCommand": "rm -rf dist && mkdir dist && cp -r ../../web/. dist/",
+  "outputDirectory": "dist",
+  "cleanUrls": true
 }

@@ -6,8 +6,8 @@ window.SITE = {
   email: '',
   // Demos públicas (dejalas vacías para ocultar el botón "Probar la demo")
   demos: {
-    alivia: 'demo/clinica/',
-    odontologia: 'demo/odontologia/',
+    alivia: 'demo/clinica/index.html',
+    odontologia: 'demo/odontologia/index.html',
     percha: '',
   },
 };
