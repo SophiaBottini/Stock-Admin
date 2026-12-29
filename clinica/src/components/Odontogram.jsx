@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { coverageOf } from '../data/coverage.js';
 import { DENTAL_SERVICES, serviceById } from '../data/dental.js';
 import { ageOf, money, uid, useStore } from '../store.jsx';
 import Icon from './Icon.jsx';
@@ -159,9 +160,12 @@ export function Odontogram({ patient }) {
 }
 
 export function TreatmentPlan({ patient }) {
-  const { dispatch } = useStore();
+  const { state, dispatch } = useStore();
   const plan = patient.plan || [];
-  const [f, setF] = useState({ tooth: '', service: 'obturacion', faces: [] });
+  const cov = coverageOf(patient).name;
+  const codes = state.nomenclador?.[cov] || [];
+  const codeFor = (service) => codes.find((x) => x.service === service)?.code || '';
+  const [f, setF] = useState({ tooth: '', service: 'obturacion', faces: [], code: codeFor('obturacion') });
   const svc = serviceById(f.service);
   const price = (i) => serviceById(i.service)?.price || 0;
   const pending = plan.filter((i) => i.status !== 'realizado').reduce((s, i) => s + price(i), 0);
@@ -170,12 +174,12 @@ export function TreatmentPlan({ patient }) {
   const add = (e) => {
     e.preventDefault();
     const tooth = f.tooth ? Number(f.tooth) : null;
-    dispatch({ type: 'ADD_TREATMENT', patientId: patient.id, item: { id: uid(), tooth, service: f.service, faces: svc?.faces ? f.faces : [], status: 'pendiente' } });
+    dispatch({ type: 'ADD_TREATMENT', patientId: patient.id, item: { id: uid(), tooth, service: f.service, faces: svc?.faces ? f.faces : [], status: 'pendiente', code: f.code || null } });
     if (tooth && svc?.faces && f.faces.length && ['obturacion'].includes(f.service)) {
       f.faces.forEach((face) => dispatch({ type: 'SET_TOOTH', patientId: patient.id, tooth, face, value: 'caries' }));
     }
     if (tooth && f.service === 'extraccion') dispatch({ type: 'SET_TOOTH', patientId: patient.id, tooth, value: 'extraccion' });
-    setF({ tooth: '', service: f.service, faces: [] });
+    setF({ tooth: '', service: f.service, faces: [], code: codeFor(f.service) });
   };
   const toggleFace = (k) => setF({ ...f, faces: f.faces.includes(k) ? f.faces.filter((x) => x !== k) : [...f.faces, k] });
 
@@ -190,11 +194,12 @@ export function TreatmentPlan({ patient }) {
       {plan.length === 0 && <p className="muted small">Todavía no hay tratamientos cargados.</p>}
       {plan.length > 0 && (
         <div className="table-scroll"><table className="table">
-          <thead><tr><th>Pieza</th><th>Prestación</th><th>Caras</th><th className="right">Precio</th><th>Estado</th><th /></tr></thead>
+          <thead><tr><th>Pieza</th>{codes.length > 0 && <th>Código {cov}</th>}<th>Prestación</th><th>Caras</th><th className="right">Precio</th><th>Estado</th><th /></tr></thead>
           <tbody>
             {plan.map((i) => (
               <tr key={i.id} className={i.status === 'realizado' ? 'row-done' : ''}>
                 <td className="mono">{i.tooth || '—'}</td>
+                {codes.length > 0 && <td className="mono">{i.code || codeFor(i.service) || <span className="chip chip-amber chip-xs">sin código</span>}</td>}
                 <td>{serviceById(i.service)?.name || i.service}</td>
                 <td>{i.faces?.length ? i.faces.join('-') : '—'}</td>
                 <td className="right">{money(price(i))}</td>
@@ -214,10 +219,18 @@ export function TreatmentPlan({ patient }) {
       <form className="plan-add" onSubmit={add}>
         <label>Pieza<input inputMode="numeric" value={f.tooth} onChange={(e) => setF({ ...f, tooth: e.target.value.replace(/\D/g, '').slice(0, 2) })} placeholder="Ej.: 46" /></label>
         <label>Prestación
-          <select value={f.service} onChange={(e) => setF({ ...f, service: e.target.value, faces: [] })}>
+          <select value={f.service} onChange={(e) => setF({ ...f, service: e.target.value, faces: [], code: codeFor(e.target.value) })}>
             {DENTAL_SERVICES.map((s) => <option key={s.id} value={s.id}>{s.name} · {money(s.price)}</option>)}
           </select>
         </label>
+        {codes.length > 0 && (
+          <label>Código {cov}
+            <select value={f.code} onChange={(e) => { const n = codes.find((x) => x.code === e.target.value); setF({ ...f, code: e.target.value, ...(n?.service && n.service !== f.service ? { service: n.service, faces: [] } : {}) }); }}>
+              <option value="">Sin código</option>
+              {codes.filter((x) => x.code).map((x) => <option key={x.code} value={x.code}>{x.code} · {x.name.length > 38 ? `${x.name.slice(0, 38)}…` : x.name}</option>)}
+            </select>
+          </label>
+        )}
         {svc?.faces && (
           <div className="plan-faces" role="group" aria-label="Caras">
             {Object.keys(FACE_NAMES).map((k) => (

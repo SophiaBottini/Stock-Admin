@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Presupuesto · Cardo Software</title>
   <meta name="robots" content="noindex" />
-  <meta name="claude:search" content="Generador de presupuestos de una empresa de software argentina para su sistema de gestión odontológica y de clínicas: se completan los datos del consultorio y la cantidad de profesionales, calcula el abono mensual con descuento e IVA y arma un presupuesto listo para guardar como PDF o enviar por WhatsApp." />
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <meta name="claude:search" content="Herramienta privada para armar presupuestos de un sistema de gestión odontológica y de clínicas: se completan los datos del consultorio y la cantidad de profesionales, calcula abono mensual, implementación, descuentos e IVA, y arma un presupuesto A4 para descargar en PDF o mandar resumido por WhatsApp." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -34,6 +33,7 @@
     .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
     .btn-wa { background: #1faa59; border-color: #1faa59; color: #fff; }
     .btn:hover { filter: brightness(.97); }
+    .sumbox { min-height: 160px; font-size: 13px; }
     .toast { font-size: 13px; color: var(--green); min-height: 18px; text-align: center; }
 
     /* Documento */
@@ -73,6 +73,7 @@
     .accept { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 12.5px; color: var(--muted); }
     .accept div { border-top: 1px solid #b8c2cf; padding-top: 6px; }
 
+    .doc.capturing { border: 0; box-shadow: none; border-radius: 0; width: 794px; padding: 36px 40px; }
     @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .panel { position: static; } .doc { padding: 28px 22px; } .parties { grid-template-columns: 1fr; } .includes ul { columns: 1; } }
     @page { size: A4; margin: 14mm; }
     @media print {
@@ -94,32 +95,32 @@
 
       <fieldset>
         <legend>Cliente</legend>
-        <label>Consultorio o clínica<input name="clinic" placeholder="Ej.: Consultorio Odontológico Belgrano" /></label>
+        <label>Consultorio o clínica<input id="clinic" name="clinic" placeholder="Ej.: Consultorio Odontológico Belgrano" /></label>
         <div class="two">
-          <label>A la atención de<input name="contact" placeholder="Ej.: Dra. López" /></label>
-          <label>Ciudad<input name="city" placeholder="Ej.: CABA" /></label>
+          <label>A la atención de<input id="contact" name="contact" placeholder="Ej.: Dra. López" /></label>
+          <label>Ciudad<input id="city" name="city" placeholder="Ej.: CABA" /></label>
         </div>
-        <label>Celular del cliente <span class="hint">(para mandarlo por WhatsApp)</span><input name="phone" inputmode="tel" placeholder="Ej.: 11 5555-1234" /></label>
+        <label>Celular del cliente <span class="hint">(para mandarlo por WhatsApp)</span><input id="phone" name="phone" inputmode="tel" placeholder="Ej.: 11 5555-1234" /></label>
       </fieldset>
 
       <fieldset>
         <legend>Propuesta</legend>
         <div class="two">
           <label>Sistema
-            <select name="product"><option value="odonto">Alivia Odontología</option><option value="clinica">Alivia Clínica</option></select>
+            <select id="product" name="product"><option value="odonto">Alivia Odontología</option><option value="clinica">Alivia Clínica</option></select>
           </label>
-          <label>Profesionales<input name="pros" type="number" min="1" max="50" value="1" /></label>
+          <label>Profesionales<input id="pros" name="pros" type="number" min="1" max="50" value="1" /></label>
         </div>
-        <label>Abono mensual de lista (sin IVA)<input name="price" inputmode="numeric" /></label>
+        <label>Abono mensual de lista (sin IVA)<input id="price" name="price" inputmode="numeric" /></label>
         <span class="hint" id="planHint"></span>
         <label class="check"><input type="checkbox" name="founder" checked /> Precio de cliente fundador</label>
         <div class="two">
-          <label>Descuento fundador (%)<input name="disc" type="number" min="0" max="100" value="20" /></label>
-          <label>Durante (meses)<input name="discMonths" type="number" min="1" max="36" value="12" /></label>
+          <label>Descuento fundador (%)<input id="disc" name="disc" type="number" min="0" max="100" value="20" /></label>
+          <label>Durante (meses)<input id="discMonths" name="discMonths" type="number" min="1" max="36" value="12" /></label>
         </div>
-        <label>Implementación, pago único (sin IVA)<input name="setup" inputmode="numeric" value="120.000" /></label>
+        <label>Implementación, pago único (sin IVA)<input id="setup" name="setup" inputmode="numeric" value="120.000" /></label>
         <div class="two">
-          <label>Bonificación implementación (%)<input name="setupDisc" type="number" min="0" max="100" value="50" /></label>
+          <label>Bonificación implementación (%)<input id="setupDisc" name="setupDisc" type="number" min="0" max="100" value="50" /></label>
           <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="migrate" checked /> Migrar su agenda</label>
         </div>
         <label class="check"><input type="checkbox" name="whatsapp" checked /> Conectar su WhatsApp (recordatorios automáticos)</label>
@@ -129,19 +130,20 @@
       <fieldset>
         <legend>Condiciones</legend>
         <div class="two">
-          <label>Fecha<input name="date" type="date" /></label>
-          <label>Válido por (días)<input name="valid" type="number" min="1" max="90" value="15" /></label>
+          <label>Fecha<input id="date" name="date" type="date" /></label>
+          <label>Válido por (días)<input id="valid" name="valid" type="number" min="1" max="90" value="15" /></label>
         </div>
-        <label>Puesta en marcha<input name="start" value="A coordinar con el consultorio" /></label>
-        <label>Nota para el cliente <span class="hint">(opcional)</span><textarea name="note" rows="3" style="min-height:70px" placeholder="Ej.: Incluye la carga de los pacientes desde su planilla de Excel."></textarea></label>
+        <label>Puesta en marcha<input id="start" name="start" value="A coordinar con el consultorio" /></label>
+        <label>Nota para el cliente <span class="hint">(opcional)</span><textarea id="note" name="note" rows="3" style="min-height:70px" placeholder="Ej.: Incluye la carga de los pacientes desde su planilla de Excel."></textarea></label>
       </fieldset>
 
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="pdf">Guardar como PDF</button>
-        <button type="button" class="btn btn-wa" id="wa">Mandar resumen por WhatsApp</button>
+        <button type="button" class="btn btn-primary" id="pdf">Descargar PDF</button>
+        <a class="btn btn-wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Mandar resumen por WhatsApp</a>
         <button type="button" class="btn" id="copy">Copiar resumen</button>
         <button type="button" class="btn" id="reset">Empezar uno nuevo</button>
         <div class="toast" id="toast" role="status"></div>
+        <textarea id="sumbox" class="sumbox" readonly hidden aria-label="Resumen para copiar"></textarea>
       </div>
     </form>
 
@@ -212,10 +214,9 @@
     </article>
   </div>
 
-  <script src="../config.js"></script>
   <script>
   (function () {
-    var SITE = window.SITE || {};
+    var SITE = { whatsapp: '5491134745947', email: '' };
     var KEY = 'cardo-presupuesto-v1';
     var f = document.getElementById('f');
     var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
@@ -331,6 +332,8 @@
       $('contactUs').textContent = ['WhatsApp ' + wa, SITE.email].filter(function (x) { return x && x.trim() !== 'WhatsApp'; }).join(' · ');
       document.title = 'Presupuesto ' + $('number').textContent + ' · ' + (d.clinic || 'Cardo Software');
       state.summary = summary(d, product, p, pros, list, disc, months, net, setupNet, date);
+      var phone = num(d.phone); var to = phone ? (String(phone).indexOf('54') === 0 ? String(phone) : '549' + String(phone).replace(/^0/, '').replace(/^(\d{2,4})15/, '$1')) : '';
+      document.getElementById('wa').href = 'https://wa.me/' + to + '?text=' + encodeURIComponent(state.summary);
       try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, d, { autoPrice: autoPrice }))); } catch (e) {}
     };
 
@@ -371,16 +374,48 @@
     });
     f.addEventListener('change', render);
     f.addEventListener('submit', function (e) { e.preventDefault(); });
-    document.getElementById('pdf').addEventListener('click', function () { render(); window.print(); });
+    var dl = null;
+    if (window.claude && window.claude.use) window.claude.use('downloads').then(function (x) { dl = x; }, function () {});
+    var makePdf = function () {
+      var el = document.getElementById('doc');
+      el.classList.add('capturing');
+      var top = el.getBoundingClientRect().top;
+      var cuts = [].map.call(el.querySelectorAll('tr, .terms li, .includes, p, .note, .accept, .doc-foot, .parties, .doc-head'), function (n) { return n.getBoundingClientRect().bottom - top; });
+      return window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff' }).then(function (canvas) {
+        el.classList.remove('capturing');
+        var k = canvas.width / el.offsetWidth;
+        var stops = cuts.map(function (c) { return Math.round(c * k); }).sort(function (a, b) { return a - b; });
+        var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+        var W = 210, H = 297, M = 10, w = W - 2 * M, pageH = H - 2 * M;
+        var pxPerMm = canvas.width / w, slice = Math.floor(pageH * pxPerMm), y = 0, first = true;
+        while (y < canvas.height) {
+          var h = Math.min(slice, canvas.height - y);
+          if (y + h < canvas.height) { var best = stops.filter(function (c) { return c > y + slice * 0.5 && c <= y + slice; }).pop(); if (best) h = best - y + 6; }
+          var part = document.createElement('canvas'); part.width = canvas.width; part.height = h;
+          part.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+          if (!first) pdf.addPage();
+          pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, w, h / pxPerMm);
+          y += h; first = false;
+        }
+        return pdf.output('arraybuffer');
+      });
+    };
+    document.getElementById('pdf').addEventListener('click', function () {
+      render();
+      if (!window.jspdf || !window.html2canvas) { toast('Todavía está cargando, probá en unos segundos.'); return; }
+      var btn = this; btn.disabled = true; btn.textContent = 'Armando el PDF…';
+      var name = ('Presupuesto ' + document.querySelector('[data-k="number"]').textContent + ' ' + (state.clinic || '')).trim().replace(/[\\/:*?"<>|]/g, '') + '.pdf';
+      makePdf().then(function (buf) {
+        if (dl) return dl.save({ filename: name, data: buf }).then(function () { toast('PDF descargado.'); }, function (e) { toast(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo descargar el PDF acá.'); });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' })); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove(); toast('PDF descargado.');
+      }).catch(function () { document.getElementById('doc').classList.remove('capturing'); toast('No se pudo armar el PDF.'); }).then(function () { btn.disabled = false; btn.textContent = 'Descargar PDF'; });
+    });
     document.getElementById('copy').addEventListener('click', function () {
       render();
-      (navigator.clipboard ? navigator.clipboard.writeText(state.summary) : Promise.reject()).then(function () { toast('Resumen copiado.'); }, function () { window.prompt('Copiá el resumen:', state.summary); });
-    });
-    document.getElementById('wa').addEventListener('click', function () {
-      render();
-      var phone = num(state.phone);
-      var to = phone ? (String(phone).startsWith('54') ? String(phone) : '549' + String(phone).replace(/^0/, '').replace(/^(\d{2,4})15/, '$1')) : '';
-      window.location.href = 'https://wa.me/' + to + '?text=' + encodeURIComponent(state.summary);
+      var box = document.getElementById('sumbox');
+      var show = function () { box.hidden = false; box.value = state.summary; box.focus(); box.select(); toast('Seleccioná el texto y copialo.'); };
+      try { navigator.clipboard.writeText(state.summary).then(function () { toast('Resumen copiado.'); }, show); } catch (e) { show(); }
     });
     document.getElementById('reset').addEventListener('click', function () {
       ['clinic', 'contact', 'city', 'phone', 'note'].forEach(function (k) { f[k].value = ''; });
@@ -390,5 +425,7 @@
     render();
   })();
   </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </body>
 </html>

@@ -552,3 +552,17 @@ a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .pill-plain { text-transform: none; }
 .schedule-inner.is-week { min-width: calc(60px + var(--cols) * 150px); }
 .is-week .sched-doc strong { text-transform: capitalize; }
+
+/* ---------- Nomenclador ---------- */
+.count-pill { margin-left: 6px; font-size: 11px; background: rgba(127,140,155,.18); border-radius: 99px; padding: 0 7px; }
+.tabs button.active .count-pill { background: rgba(255,255,255,.2); }
+.nom-table td { padding-top: 6px; padding-bottom: 6px; }
+.cell { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; color: var(--text); }
+.cell:hover { border-color: var(--line); }
+.cell:focus { border-color: var(--accent); background: #fff; outline: none; }
+.cell.right { text-align: right; }
+.paste-area { width: 100%; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical; }
+.preview-box { border: 1px solid var(--line); border-radius: 10px; max-height: 260px; overflow: auto; }
+.liq-sum { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding-bottom: 10px; font-size: 14px; color: var(--muted); }
+.liq-sum strong { color: var(--text); }
+.cap { text-transform: capitalize; }

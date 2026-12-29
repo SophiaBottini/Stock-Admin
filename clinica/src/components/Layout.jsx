@@ -17,6 +17,7 @@ const NAV = [
   ] },
   { section: 'Administración', items: [
     { to: '/facturacion', icon: 'receipt', label: 'Facturación', show: 'billing' },
+    { to: '/nomenclador', icon: 'file', label: 'Nomenclador', show: 'billing', dentalOnly: true },
     { to: '/reportes', icon: 'chart', label: 'Reportes' },
     { to: '/equipo', icon: 'usercheck', label: 'Equipo', show: 'admin' },
   ] },
@@ -89,7 +90,7 @@ export default function Layout() {
         </button>
 
         {NAV.map((s) => {
-          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly));
+          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly) && !(!dental && i.dentalOnly));
           if (!items.length) return null;
           return (
           <nav key={s.section}>

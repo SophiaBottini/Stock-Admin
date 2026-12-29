@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer, useState } from 'react';
 import { APPOINTMENTS, CLINIC, CURRENT_DOCTOR_ID, DOCTORS, LAB_ORDERS, NOTES, PATIENTS, PRESCRIPTIONS, UPCOMING } from './data/seed.js';
 import {
-  DENTAL_APPOINTMENTS, DENTAL_CLINIC, DENTAL_CURRENT_DOCTOR_ID, DENTAL_DOCTORS, DENTAL_LABS, DENTAL_NOTES,
+  DENTAL_APPOINTMENTS, DENTAL_CLINIC, DENTAL_CURRENT_DOCTOR_ID, DENTAL_DOCTORS, DENTAL_LABS, DENTAL_NOMENCLADOR, DENTAL_NOTES,
   DENTAL_PATIENTS, DENTAL_PRESCRIPTIONS, DENTAL_UPCOMING,
 } from './data/dental.js';
 
@@ -12,8 +12,8 @@ const VARIANTS = {
     data: { clinic: CLINIC, doctors: DOCTORS, patients: PATIENTS, appointments: APPOINTMENTS, upcoming: UPCOMING, notes: NOTES, prescriptions: PRESCRIPTIONS, labs: LAB_ORDERS },
   },
   dental: {
-    key: 'alivia-odonto-v2', base: '/odonto', doctorId: DENTAL_CURRENT_DOCTOR_ID,
-    data: { clinic: DENTAL_CLINIC, doctors: DENTAL_DOCTORS, patients: DENTAL_PATIENTS, appointments: DENTAL_APPOINTMENTS, upcoming: DENTAL_UPCOMING, notes: DENTAL_NOTES, prescriptions: DENTAL_PRESCRIPTIONS, labs: DENTAL_LABS },
+    key: 'alivia-odonto-v3', base: '/odonto', doctorId: DENTAL_CURRENT_DOCTOR_ID,
+    data: { clinic: DENTAL_CLINIC, doctors: DENTAL_DOCTORS, patients: DENTAL_PATIENTS, appointments: DENTAL_APPOINTMENTS, upcoming: DENTAL_UPCOMING, notes: DENTAL_NOTES, prescriptions: DENTAL_PRESCRIPTIONS, labs: DENTAL_LABS, nomenclador: DENTAL_NOMENCLADOR },
   },
 };
 
@@ -153,6 +153,8 @@ export function reducer(state, action) {
           return { ...p, teeth };
         }),
       };
+    case 'SET_NOMENCLADOR':
+      return { ...state, nomenclador: { ...(state.nomenclador || {}), [action.coverage]: action.items } };
     case 'ADD_TREATMENT':
       return { ...state, patients: state.patients.map((p) => (p.id === action.patientId ? { ...p, plan: [...(p.plan || []), action.item] } : p)) };
     case 'REMOVE_TREATMENT':
@@ -165,7 +167,7 @@ export function reducer(state, action) {
         patients: state.patients.map((p) => {
           if (p.id !== action.patientId) return p;
           const item = (p.plan || []).find((i) => i.id === action.id);
-          const plan = (p.plan || []).map((i) => (i.id === action.id ? { ...i, status: action.status } : i));
+          const plan = (p.plan || []).map((i) => (i.id === action.id ? { ...i, status: action.status, doneAt: action.status === 'realizado' ? todayISO() : null } : i));
           if (!item || action.status !== 'realizado' || !item.tooth || !DONE[item.service]) return { ...p, plan };
           const [faceValue, toothState] = DONE[item.service];
           const teeth = { ...(p.teeth || {}) };
