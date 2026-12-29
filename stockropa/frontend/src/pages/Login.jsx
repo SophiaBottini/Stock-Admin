@@ -27,14 +27,14 @@ export default function Login() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
       <div className="card" style={{ width: 360 }}>
         <div style={{ marginBottom: 24 }}>
-          <div style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: 'var(--green)' }}>●</span> StockRopa</div>
+          <div style={{ fontSize: 22, fontWeight: 600 }}><span style={{ color: 'var(--green)' }}>●</span> Percha</div>
           <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 4 }}>Sistema de gestión para locales de ropa</div>
         </div>
 
         <form onSubmit={handle} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="fg">
             <label>Email</label>
-            <input className="input" type="email" placeholder="usuario@stockropa.com" value={form.email}
+            <input className="input" type="email" placeholder="tu@email.com" value={form.email}
               onChange={e => setForm(p => ({ ...p, email: e.target.value }))} required />
           </div>
           <div className="fg">
@@ -47,11 +47,6 @@ export default function Login() {
           </button>
         </form>
 
-        <div style={{ marginTop: 16, padding: 12, background: 'var(--bg3)', borderRadius: 8, fontSize: 12, color: 'var(--text2)' }}>
-          <strong>Demo:</strong><br />
-          Admin: admin@stockropa.com / admin123<br />
-          Vendedor: vendedor@stockropa.com / vendedor123
-        </div>
       </div>
     </div>
   )

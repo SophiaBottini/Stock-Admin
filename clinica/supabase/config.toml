@@ -1,0 +1,9 @@
+# Configuración para la CLI de Supabase (supabase functions deploy ...)
+project_id = "alivia"
+
+# Ni pg_cron ni Meta mandan el token de usuario de Supabase: cada función se protege con su propio secreto
+[functions.enviar-recordatorios]
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
