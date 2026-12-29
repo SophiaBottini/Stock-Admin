@@ -4,6 +4,7 @@ import {
   DENTAL_APPOINTMENTS, DENTAL_CLINIC, DENTAL_CURRENT_DOCTOR_ID, DENTAL_DOCTORS, DENTAL_LABS, DENTAL_NOMENCLADOR, DENTAL_NOTES,
   DENTAL_PATIENTS, DENTAL_PRESCRIPTIONS, DENTAL_UPCOMING,
 } from './data/dental.js';
+import { DREYER, dreyerData } from './data/dreyer.js';
 
 // Demos: clínica médica (/demo) y consultorio odontológico (/odonto)
 const VARIANTS = {
@@ -16,6 +17,8 @@ const VARIANTS = {
     data: { clinic: DENTAL_CLINIC, doctors: DENTAL_DOCTORS, patients: DENTAL_PATIENTS, appointments: DENTAL_APPOINTMENTS, upcoming: DENTAL_UPCOMING, notes: DENTAL_NOTES, prescriptions: DENTAL_PRESCRIPTIONS, labs: DENTAL_LABS, nomenclador: DENTAL_NOMENCLADOR },
   },
 };
+// Demo personalizada para un consultorio (VITE_CLINIC=dreyer): mismos datos de ejemplo, con su nombre y su equipo
+if (DREYER) VARIANTS.dental = { ...VARIANTS.dental, key: 'alivia-dreyer-v1', data: dreyerData(VARIANTS.dental.data) };
 
 // ---------- Reloj ----------
 // La demo usa un reloj fijo (la agenda de ejemplo está armada alrededor de las 10:24).

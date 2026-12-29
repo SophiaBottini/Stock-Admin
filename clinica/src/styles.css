@@ -605,3 +605,4 @@ a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .wa-input input { flex: 1; border: 0; border-radius: 20px; padding: 10px 14px; font-size: 16px; }
 .wa-input .btn { border-radius: 50%; width: 42px; height: 42px; padding: 0; justify-content: center; }
 @media (max-width: 900px) { .bot-layout { grid-template-columns: minmax(0, 1fr); } .phone { height: 560px; } }
+@media (max-width: 900px) { .demo-extra { display: none; } }
