@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presupuesto · Cardo Software</title>
+  <meta name="robots" content="noindex" />
+  <meta name="claude:search" content="Generador de presupuestos de una empresa de software argentina para su sistema de gestión odontológica y de clínicas: se completan los datos del consultorio y la cantidad de profesionales, calcula el abono mensual con descuento e IVA y arma un presupuesto listo para guardar como PDF o enviar por WhatsApp." />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #12233b; --text: #22324a; --muted: #64748b; --line: #e5eaf0; --tint: #f4f7f9; --mint: #3ddba6; --green: #10a36f; --green-bg: #e3f6ee; --teal: #2a9bb7; --amber-bg: #fdf3e1; --amber: #8a5a12; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Manrope, system-ui, sans-serif; color: var(--text); background: var(--tint); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { color: var(--ink); margin: 0; letter-spacing: -.01em; line-height: 1.2; }
+    .app { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px; max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; align-items: start; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: sticky; top: 16px; }
+    .panel h1 { font-size: 18px; margin-bottom: 2px; }
+    .panel > p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .panel fieldset { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+    .panel legend { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+    label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    input, select, textarea { font: inherit; font-size: 14px; font-weight: 500; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: #fff; width: 100%; }
+    textarea { resize: vertical; min-height: 120px; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal); outline-offset: -1px; border-color: transparent; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .check input { width: auto; }
+    .hint { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .actions { display: grid; gap: 8px; margin-top: 6px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 11px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 700; font-size: 14px; color: var(--ink); cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-wa { background: #1faa59; border-color: #1faa59; color: #fff; }
+    .btn:hover { filter: brightness(.97); }
+    .toast { font-size: 13px; color: var(--green); min-height: 18px; text-align: center; }
+
+    /* Documento */
+    .doc { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 44px 48px; box-shadow: 0 24px 60px -30px rgba(18,35,59,.3); }
+    .doc-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding-bottom: 22px; border-bottom: 2px solid var(--ink); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--ink); }
+    .brand em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 4px; }
+    .doc-meta { text-align: right; font-size: 13px; color: var(--muted); }
+    .doc-meta strong { display: block; font-size: 22px; color: var(--ink); letter-spacing: -.01em; }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 22px 0 26px; }
+    .parties h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+    .parties p { margin: 0; font-size: 14px; }
+    .parties .big { font-weight: 800; color: var(--ink); font-size: 16px; }
+    .intro { font-size: 14.5px; margin: 0 0 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td small { display: block; color: var(--muted); font-size: 12.5px; }
+    .r { text-align: right; white-space: nowrap; }
+    .neg { color: var(--green); }
+    .tot td { border-bottom: 0; padding-top: 6px; padding-bottom: 6px; }
+    .tot .lbl { text-align: right; color: var(--muted); }
+    .grand td { font-size: 17px; font-weight: 800; color: var(--ink); border-top: 2px solid var(--ink); padding-top: 12px; }
+    .after { font-size: 13px; color: var(--muted); margin: 8px 0 0; text-align: right; }
+    .one-off { margin-top: 18px; }
+    .includes { margin-top: 28px; }
+    .includes h2, .terms h2 { font-size: 16px; margin-bottom: 10px; }
+    .includes ul { columns: 2; column-gap: 28px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+    .includes li { break-inside: avoid; padding: 4px 0 4px 22px; position: relative; }
+    .includes li::before { content: ''; position: absolute; left: 2px; top: 10px; width: 10px; height: 6px; border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg); }
+    .terms { margin-top: 24px; }
+    .terms ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text); }
+    .terms li { margin: 3px 0; }
+    .note { background: var(--amber-bg); color: var(--amber); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-top: 18px; white-space: pre-line; }
+    .doc-foot { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .doc-foot strong { color: var(--ink); }
+    .accept { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 12.5px; color: var(--muted); }
+    .accept div { border-top: 1px solid #b8c2cf; padding-top: 6px; }
+
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .panel { position: static; } .doc { padding: 28px 22px; } .parties { grid-template-columns: 1fr; } .includes ul { columns: 1; } }
+    @page { size: A4; margin: 14mm; }
+    @media print {
+      body { background: #fff; font-size: 13px; }
+      .panel { display: none; }
+      .app { display: block; padding: 0; max-width: none; }
+      .doc { border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+      .includes ul { columns: 2; }
+      .parties { grid-template-columns: 1fr 1fr; }
+      tr, li, .note, .accept { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <form class="panel" id="f" autocomplete="off">
+      <h1>Armar presupuesto</h1>
+      <p>Completá los datos: el presupuesto de la derecha se actualiza solo. Después guardalo como PDF o mandalo por WhatsApp.</p>
+
+      <fieldset>
+        <legend>Cliente</legend>
+        <label>Consultorio o clínica<input name="clinic" placeholder="Ej.: Consultorio Odontológico Belgrano" /></label>
+        <div class="two">
+          <label>A la atención de<input name="contact" placeholder="Ej.: Dra. López" /></label>
+          <label>Ciudad<input name="city" placeholder="Ej.: CABA" /></label>
+        </div>
+        <label>Celular del cliente <span class="hint">(para mandarlo por WhatsApp)</span><input name="phone" inputmode="tel" placeholder="Ej.: 11 5555-1234" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Propuesta</legend>
+        <div class="two">
+          <label>Sistema
+            <select name="product"><option value="odonto">Alivia Odontología</option><option value="clinica">Alivia Clínica</option></select>
+          </label>
+          <label>Profesionales<input name="pros" type="number" min="1" max="50" value="1" /></label>
+        </div>
+        <label>Abono mensual de lista (sin IVA)<input name="price" inputmode="numeric" /></label>
+        <span class="hint" id="planHint"></span>
+        <label class="check"><input type="checkbox" name="founder" checked /> Precio de cliente fundador</label>
+        <div class="two">
+          <label>Descuento fundador (%)<input name="disc" type="number" min="0" max="100" value="20" /></label>
+          <label>Durante (meses)<input name="discMonths" type="number" min="1" max="36" value="12" /></label>
+        </div>
+        <label>Implementación, pago único (sin IVA)<input name="setup" inputmode="numeric" value="120.000" /></label>
+        <div class="two">
+          <label>Bonificación implementación (%)<input name="setupDisc" type="number" min="0" max="100" value="50" /></label>
+          <label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" name="migrate" checked /> Migrar su agenda</label>
+        </div>
+        <label class="check"><input type="checkbox" name="whatsapp" checked /> Conectar su WhatsApp (recordatorios automáticos)</label>
+        <span class="hint">Con implementación en 0 aparece como «bonificada».</span>
+      </fieldset>
+
+      <fieldset>
+        <legend>Condiciones</legend>
+        <div class="two">
+          <label>Fecha<input name="date" type="date" /></label>
+          <label>Válido por (días)<input name="valid" type="number" min="1" max="90" value="15" /></label>
+        </div>
+        <label>Puesta en marcha<input name="start" value="A coordinar con el consultorio" /></label>
+        <label>Nota para el cliente <span class="hint">(opcional)</span><textarea name="note" rows="3" style="min-height:70px" placeholder="Ej.: Incluye la carga de los pacientes desde su planilla de Excel."></textarea></label>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pdf">Guardar como PDF</button>
+        <button type="button" class="btn btn-wa" id="wa">Mandar resumen por WhatsApp</button>
+        <button type="button" class="btn" id="copy">Copiar resumen</button>
+        <button type="button" class="btn" id="reset">Empezar uno nuevo</button>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </form>
+
+    <article class="doc" id="doc">
+      <header class="doc-head">
+        <div>
+          <div class="brand">
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#12233b"/><path d="M9 16.5 14 21l9-10" fill="none" stroke="#3ddba6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Cardo<em>Software</em></span>
+          </div>
+          <p class="hint" style="margin:6px 0 0">Sistemas de gestión para clínicas y consultorios</p>
+        </div>
+        <div class="doc-meta">
+          <span>Presupuesto</span>
+          <strong data-k="number"></strong>
+          <span data-k="dateLabel"></span><br />
+          <span data-k="validLabel"></span>
+        </div>
+      </header>
+
+      <section class="parties">
+        <div>
+          <h3>Para</h3>
+          <p class="big" data-k="clinic"></p>
+          <p data-k="contactLine"></p>
+        </div>
+        <div>
+          <h3>Propuesta</h3>
+          <p class="big" data-k="productName"></p>
+          <p data-k="planLine"></p>
+        </div>
+      </section>
+
+      <p class="intro" data-k="intro"></p>
+
+      <table>
+        <thead><tr><th>Concepto</th><th class="r">Por mes</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="after" data-k="after"></p>
+
+      <table class="one-off">
+        <thead><tr><th>Implementación · pago único</th><th class="r">Importe</th></tr></thead>
+        <tbody id="setupRows"></tbody>
+      </table>
+
+      <section class="includes">
+        <h2>Qué incluye</h2>
+        <ul id="includes"></ul>
+      </section>
+
+      <section class="terms">
+        <h2>Condiciones</h2>
+        <ul id="terms"></ul>
+      </section>
+
+      <div class="note" data-k="note" hidden></div>
+
+      <div class="accept">
+        <div>Aceptación del cliente · firma y aclaración</div>
+        <div>Fecha</div>
+      </div>
+
+      <footer class="doc-foot">
+        <span><strong>Cardo Software</strong> · Hecho en Argentina</span>
+        <span data-k="contactUs"></span>
+      </footer>
+    </article>
+  </div>
+
+  <script src="../config.js"></script>
+  <script>
+  (function () {
+    var SITE = window.SITE || {};
+    var KEY = 'cardo-presupuesto-v1';
+    var f = document.getElementById('f');
+    var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
+    var money = function (n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); };
+    var num = function (v) { return Number(String(v || '').replace(/[^\d]/g, '')) || 0; };
+    var todayISO = function () { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+    var fmtDate = function (iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+    var addDays = function (iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+
+    // Precios de lista: los mismos que la web
+    var plan = function (pros) {
+      if (pros <= 2) return { name: 'Plan Consultorio', range: 'hasta 2 profesionales', price: 45000 };
+      if (pros <= 6) return { name: 'Plan Clínica', range: 'de 3 a 6 profesionales', price: 95000 };
+      return { name: 'Plan Centro', range: '7 profesionales o más', price: 95000 + (pros - 6) * 14000, custom: true };
+    };
+
+    var INCLUDES = {
+      odonto: [
+        'Agenda por profesional: vista diaria y semanal, editar, reprogramar y cancelar turnos',
+        'Sala de espera con números de turno y aviso de llegada',
+        'Ficha odontológica con odontograma interactivo (piezas permanentes y temporarias)',
+        'Plan de tratamiento con presupuesto por pieza y seguimiento de lo realizado',
+        'Carpeta de estudios por paciente: panorámicas, radiografías, fotos y PDF',
+        'Evoluciones, antecedentes, alergias y recetas',
+        'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
+        'Recordatorios de turno por WhatsApp con confirmación del paciente (sin costo extra)',
+        'Accesos separados para profesionales y recepción, sin cargo por usuario',
+        'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
+        'Reportes de turnos, ausencias y facturación',
+        'Funciona en la nube: computadora, tablet y celular, sin instalar nada',
+        'Copias de seguridad diarias y datos protegidos (Ley 25.326)',
+        'Soporte por WhatsApp con el equipo que desarrolla el sistema',
+      ],
+      clinica: [
+        'Agenda por profesional: vista diaria y semanal, editar, reprogramar y cancelar turnos',
+        'Sala de espera con números de turno y aviso de llegada',
+        'Historia clínica con antecedentes, alergias, medicación y evoluciones',
+        'Recetas, pedidos de laboratorio y carpeta de estudios por paciente',
+        'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
+        'Recordatorios de turno por WhatsApp con confirmación del paciente (sin costo extra)',
+        'Accesos separados para profesionales, recepción y administración, sin cargo por usuario',
+        'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
+        'Reportes de turnos, ausencias y facturación',
+        'Funciona en la nube: computadora, tablet y celular, sin instalar nada',
+        'Copias de seguridad diarias y datos protegidos (Ley 25.326)',
+        'Soporte por WhatsApp con el equipo que desarrolla el sistema',
+      ],
+    };
+
+    var read = function () {
+      var d = {}; new FormData(f).forEach(function (v, k) { d[k] = v; });
+      d.founder = f.founder.checked; d.migrate = f.migrate.checked; d.whatsapp = f.whatsapp.checked; return d;
+    };
+
+    var autoPrice = true;
+    var state = {};
+    var render = function () {
+      var d = read(); state = d;
+      var pros = Math.max(1, Number(d.pros) || 1);
+      var p = plan(pros);
+      if (autoPrice) { f.price.value = p.price.toLocaleString('es-AR'); d.price = f.price.value; }
+      var list = num(d.price);
+      var disc = d.founder ? Math.min(100, Math.max(0, Number(d.disc) || 0)) : 0;
+      var months = Number(d.discMonths) || 12;
+      var net = list * (1 - disc / 100);
+      var iva = net * 0.21;
+      var date = d.date || todayISO();
+      var product = d.product === 'clinica' ? 'Alivia Clínica' : 'Alivia Odontología';
+      document.getElementById('planHint').textContent = p.name + ' · ' + p.range + (p.custom ? ' · precio sugerido, ajustalo a mano' : '') + (autoPrice ? '' : ' · precio cargado a mano');
+
+      $('number').textContent = 'P-' + date.replace(/-/g, '').slice(2) + '-' + String(pros).padStart(2, '0');
+      $('dateLabel').textContent = fmtDate(date);
+      $('validLabel').textContent = 'Válido hasta el ' + fmtDate(addDays(date, Number(d.valid) || 15));
+      $('clinic').textContent = d.clinic || 'Consultorio';
+      $('contactLine').textContent = [d.contact && ('At. ' + d.contact), d.city].filter(Boolean).join(' · ') || ' ';
+      $('productName').textContent = product;
+      $('planLine').textContent = p.name + ' · ' + pros + (pros === 1 ? ' profesional' : ' profesionales');
+      $('intro').textContent = 'Gracias por su interés. Le acercamos la propuesta para usar ' + product + ' en ' + (d.clinic || 'su consultorio') + ': turnos, ficha clínica, obras sociales y recordatorios por WhatsApp en un solo sistema.';
+
+      var rows = '<tr><td>Abono ' + p.name + '<small>' + product + ' · ' + pros + (pros === 1 ? ' profesional' : ' profesionales') + ' · usuarios de recepción sin cargo</small></td><td class="r">' + money(list) + '</td></tr>';
+      if (disc > 0) rows += '<tr><td>Descuento cliente fundador (' + disc + ' %)<small>Durante los primeros ' + months + ' meses</small></td><td class="r neg">− ' + money(list - net) + '</td></tr>';
+      rows += '<tr class="tot"><td class="lbl">Subtotal</td><td class="r">' + money(net) + '</td></tr>';
+      rows += '<tr class="tot"><td class="lbl">IVA 21 %</td><td class="r">' + money(iva) + '</td></tr>';
+      rows += '<tr class="grand"><td>Total por mes' + (disc > 0 ? ' (primeros ' + months + ' meses)' : '') + '</td><td class="r">' + money(net + iva) + '</td></tr>';
+      document.getElementById('rows').innerHTML = rows;
+      $('after').textContent = disc > 0 ? 'Desde el mes ' + (months + 1) + ': ' + money(list) + ' + IVA (' + money(list * 1.21) + ' por mes).' : '';
+
+      var setup = num(d.setup);
+      var sdisc = Math.min(100, Math.max(0, Number(d.setupDisc) || 0));
+      var setupNet = setup * (1 - sdisc / 100);
+      var items = ['<li>Puesta en la nube del consultorio: profesionales, horarios, prestaciones, precios y obras sociales.</li>'];
+      if (d.migrate) items.push('<li>Migración de su agenda actual (turnos futuros) y de su lista de pacientes desde el sistema, planilla o calendario que usa hoy.</li>');
+      if (d.whatsapp) items.push('<li>Conexión de su número de WhatsApp a la plataforma oficial de Meta y configuración de los recordatorios automáticos con confirmación y cancelación.</li>');
+      items.push('<li>Capacitación al equipo (profesionales y recepción) y acompañamiento durante el primer mes.</li>');
+      var srows = '<tr><td>Implementación<ul style="margin:6px 0 0;padding-left:16px;font-size:12.5px;color:#64748b">' + items.join('') + '</ul></td><td class="r">' + (setup > 0 ? money(setup) : '<span class="neg"><strong>Bonificada</strong></span>') + '</td></tr>';
+      if (setup > 0 && sdisc > 0) srows += '<tr><td>Bonificación (' + sdisc + ' %)</td><td class="r neg">− ' + money(setup - setupNet) + '</td></tr>';
+      if (setup > 0) srows += '<tr class="tot"><td class="lbl">IVA 21 %</td><td class="r">' + money(setupNet * 0.21) + '</td></tr><tr class="grand"><td>Total implementación</td><td class="r">' + money(setupNet * 1.21) + '</td></tr>';
+      document.getElementById('setupRows').innerHTML = srows;
+
+      document.getElementById('includes').innerHTML = INCLUDES[d.product === 'clinica' ? 'clinica' : 'odonto'].map(function (t) { return '<li>' + t + '</li>'; }).join('');
+      var terms = [
+        'Precios en pesos argentinos, más IVA. Se facturan por mes adelantado y se pagan por transferencia o Mercado Pago.',
+        'Los precios se actualizan cada 3 meses según el índice de precios al consumidor (INDEC), con aviso previo.',
+        'Sin permanencia mínima: se puede dar de baja avisando con 30 días de anticipación.',
+        'Los datos son del consultorio: ante una baja se entregan exportados (pacientes, turnos y fichas).',
+        'Recordatorios por WhatsApp incluidos con uso razonable (hasta 500 mensajes por mes); por encima se cotiza aparte. Los mensajes salen desde el número del consultorio.',
+        'La implementación se abona una sola vez, al confirmar.',
+        'Puesta en marcha: ' + (d.start || 'a coordinar') + '.',
+      ];
+      document.getElementById('terms').innerHTML = terms.map(function (t) { return '<li>' + t.replace(/</g, '&lt;') + '</li>'; }).join('');
+      var note = $('note'); note.hidden = !d.note; note.textContent = d.note || '';
+      var wa = SITE.whatsapp ? '+' + SITE.whatsapp.replace(/^(\d{2})(\d)(\d{2})(\d{4})(\d{4})$/, '$1 $2 $3 $4-$5') : '';
+      $('contactUs').textContent = ['WhatsApp ' + wa, SITE.email].filter(function (x) { return x && x.trim() !== 'WhatsApp'; }).join(' · ');
+      document.title = 'Presupuesto ' + $('number').textContent + ' · ' + (d.clinic || 'Cardo Software');
+      state.summary = summary(d, product, p, pros, list, disc, months, net, setupNet, date);
+      try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, d, { autoPrice: autoPrice }))); } catch (e) {}
+    };
+
+    var summary = function (d, product, p, pros, list, disc, months, net, setup, date) {
+      var lines = [
+        'Hola' + (d.contact ? ' ' + d.contact : '') + '! Te paso el presupuesto de ' + product + (d.clinic ? ' para ' + d.clinic : '') + ':',
+        '',
+        '• ' + p.name + ' (' + pros + (pros === 1 ? ' profesional' : ' profesionales') + ', recepción sin cargo)',
+        disc > 0
+          ? '• Abono: ' + money(net) + ' + IVA por mes los primeros ' + months + ' meses (precio fundador, ' + disc + ' % off). Después, ' + money(list) + ' + IVA.'
+          : '• Abono: ' + money(list) + ' + IVA por mes.',
+        '• Implementación (pago único' + (d.migrate ? ', con migración de tu agenda' : '') + (d.whatsapp ? ' y conexión de tu WhatsApp' : '') + '): ' + (setup > 0 ? money(setup) + ' + IVA' : 'bonificada'),
+        '• Incluye agenda por profesional, ficha con odontograma, estudios, obras sociales con token y recordatorios por WhatsApp sin costo extra.',
+        '• Sin permanencia. Válido hasta el ' + fmtDate(addDays(date, Number(d.valid) || 15)) + '.',
+        '',
+        'Te mando también el PDF con el detalle. Cualquier duda, escribime.',
+      ];
+      return lines.join('\n');
+    };
+
+    var toast = function (t) { var el = document.getElementById('toast'); el.textContent = t; setTimeout(function () { el.textContent = ''; }, 2500); };
+
+    // Restaurar lo último que se cargó
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved) {
+        Object.keys(saved).forEach(function (k) { if (f[k] && ['founder','migrate','whatsapp'].indexOf(k) < 0) f[k].value = saved[k]; });
+        f.founder.checked = saved.founder !== false; f.migrate.checked = saved.migrate !== false; f.whatsapp.checked = saved.whatsapp !== false;
+        autoPrice = saved.autoPrice !== false;
+      }
+    } catch (e) {}
+    if (!f.date.value) f.date.value = todayISO();
+
+    f.addEventListener('input', function (e) {
+      if (e.target.name === 'price') autoPrice = !e.target.value;
+      if (e.target.name === 'pros') autoPrice = true;
+      render();
+    });
+    f.addEventListener('change', render);
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    document.getElementById('pdf').addEventListener('click', function () { render(); window.print(); });
+    document.getElementById('copy').addEventListener('click', function () {
+      render();
+      (navigator.clipboard ? navigator.clipboard.writeText(state.summary) : Promise.reject()).then(function () { toast('Resumen copiado.'); }, function () { window.prompt('Copiá el resumen:', state.summary); });
+    });
+    document.getElementById('wa').addEventListener('click', function () {
+      render();
+      var phone = num(state.phone);
+      var to = phone ? (String(phone).startsWith('54') ? String(phone) : '549' + String(phone).replace(/^0/, '').replace(/^(\d{2,4})15/, '$1')) : '';
+      window.location.href = 'https://wa.me/' + to + '?text=' + encodeURIComponent(state.summary);
+    });
+    document.getElementById('reset').addEventListener('click', function () {
+      ['clinic', 'contact', 'city', 'phone', 'note'].forEach(function (k) { f[k].value = ''; });
+      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 50; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 12; f.valid.value = 15; f.founder.checked = true;
+      f.start.value = 'A coordinar con el consultorio'; f.date.value = todayISO(); autoPrice = true; render(); f.clinic.focus();
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>
