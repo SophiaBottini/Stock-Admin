@@ -552,3 +552,56 @@ a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .pill-plain { text-transform: none; }
 .schedule-inner.is-week { min-width: calc(60px + var(--cols) * 150px); }
 .is-week .sched-doc strong { text-transform: capitalize; }
+
+/* ---------- Nomenclador ---------- */
+.count-pill { margin-left: 6px; font-size: 11px; background: rgba(127,140,155,.18); border-radius: 99px; padding: 0 7px; }
+.tabs button.active .count-pill { background: rgba(255,255,255,.2); }
+.nom-table td { padding-top: 6px; padding-bottom: 6px; }
+.cell { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; color: var(--text); }
+.cell:hover { border-color: var(--line); }
+.cell:focus { border-color: var(--accent); background: #fff; outline: none; }
+.cell.right { text-align: right; }
+.paste-area { width: 100%; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical; }
+.preview-box { border: 1px solid var(--line); border-radius: 10px; max-height: 260px; overflow: auto; }
+.liq-sum { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding-bottom: 10px; font-size: 14px; color: var(--muted); }
+.liq-sum strong { color: var(--text); }
+.cap { text-transform: capitalize; }
+
+/* ---------- Bot de WhatsApp (demo) ---------- */
+.small-chip { margin-left: 6px; padding: 1px 7px; font-size: 11px; }
+.block { display: block; }
+.center { text-align: center; }
+.bot-layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; margin-top: 18px; align-items: start; }
+.bot-side { display: grid; gap: 16px; }
+.bot-side .table.compact td, .bot-side .table.compact th { padding: 8px 8px; }
+.bot-list { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 6px; }
+.bot-who { margin-bottom: 10px; display: flex; }
+.bot-who button { flex: 1; }
+.phone { position: relative; border-radius: 28px; overflow: hidden; border: 8px solid #1c2b33; background: #efeae2; height: 620px; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+.wa-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #075e54; color: #fff; }
+.wa-top small { display: block; font-size: 11px; opacity: .85; }
+.wa-top b { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.wa-avatar { width: 32px; height: 32px; border-radius: 50%; background: #25d366; display: grid; place-items: center; flex: none; }
+.wa-reset { margin-left: auto; background: none; border: 0; color: #fff; font-size: 20px; cursor: pointer; width: 36px; height: 36px; }
+.wa-body { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+.wa-empty { margin: auto 0; text-align: center; font-size: 13px; color: #54656f; }
+.wa-msg { display: flex; flex-direction: column; max-width: 86%; }
+.wa-me { align-self: flex-end; align-items: flex-end; }
+.wa-bot { align-self: flex-start; }
+.wa-bubble { background: #fff; border-radius: 8px; padding: 6px 9px 4px; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); font-size: 13.5px; line-height: 1.4; color: #111b21; }
+.wa-me .wa-bubble { background: #d9fdd3; }
+.wa-text { white-space: pre-wrap; }
+.wa-time { display: block; text-align: right; font-size: 10.5px; color: #667781; margin-top: 2px; }
+.wa-buttons { display: grid; gap: 4px; margin-top: 4px; }
+.wa-buttons button { background: #fff; border: 0; border-radius: 8px; padding: 9px 10px; color: #027eb5; font-size: 13.5px; font-weight: 500; cursor: pointer; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; }
+.wa-buttons button:disabled { color: #8696a0; cursor: default; }
+.wa-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 75%; overflow-y: auto; background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(0, 0, 0, .18); z-index: 5; padding-bottom: 8px; }
+.wa-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #e9edef; position: sticky; top: 0; background: #fff; }
+.wa-sheet-head button { background: none; border: 0; font-size: 22px; cursor: pointer; width: 36px; height: 36px; }
+.wa-row { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #f0f2f5; padding: 11px 16px; cursor: pointer; font-size: 14px; color: #111b21; }
+.wa-row:hover { background: #f5f6f6; }
+.wa-row small { display: block; color: #667781; font-size: 12px; margin-top: 2px; }
+.wa-input { display: flex; gap: 6px; padding: 8px; background: #f0f2f5; }
+.wa-input input { flex: 1; border: 0; border-radius: 20px; padding: 10px 14px; font-size: 16px; }
+.wa-input .btn { border-radius: 50%; width: 42px; height: 42px; padding: 0; justify-content: center; }
+@media (max-width: 900px) { .bot-layout { grid-template-columns: minmax(0, 1fr); } .phone { height: 560px; } }

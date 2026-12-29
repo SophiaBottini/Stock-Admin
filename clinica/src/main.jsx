@@ -1,5 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import Bot from './pages/Bot.jsx';
+import Nomenclador from './pages/Nomenclador.jsx';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { DemoStoreProvider } from './store.jsx';
 import { AuthProvider, RequireClinic } from './auth.jsx';
@@ -32,6 +34,8 @@ const screens = [
   <Route key="f" path="farmacia" element={<Pharmacy />} />,
   <Route key="b" path="facturacion" element={<Billing />} />,
   <Route key="r" path="reportes" element={<Reports />} />,
+  <Route key="n" path="nomenclador" element={<Nomenclador />} />,
+  <Route key="bot" path="bot" element={<Bot />} />,
 ];
 
 ReactDOM.createRoot(document.getElementById('root')).render(

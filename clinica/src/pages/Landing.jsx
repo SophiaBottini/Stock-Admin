@@ -17,7 +17,7 @@ const FEATURES = [
 
 const STEPS = [
   ['Ves la demo', 'Te la mostramos en 15 minutos, en tu clínica o por videollamada. También podés probarla sola ahora mismo.'],
-  ['Reservás tu lugar', `Quedás entre las ${PRICING.founderSpots} clínicas fundadoras, con 20 % de descuento durante 12 meses. No pagás nada hasta que empieces a usarlo.`],
+  ['Reservás tu lugar', `Quedás entre las ${PRICING.founderSpots} clínicas fundadoras, con 20 % de descuento durante los primeros 3 meses. No pagás nada hasta que empieces a usarlo.`],
   ['Lo instalamos con vos', 'Cargamos tus profesionales y pacientes, capacitamos a la recepción y ajustamos el sistema a cómo trabaja tu clínica.'],
 ];
 
@@ -160,7 +160,7 @@ export default function Landing() {
             <div className="lp-price lp-price-main">
               <span className="lp-tag">Consultorio · hasta 2 profesionales</span>
               <div className="lp-amount">{money(PRICING.consultorio)}</div>
-              <p>+ IVA por mes · fundadores: {money(PRICING.consultorio * (1 - PRICING.founderDiscount))} durante 12 meses</p>
+              <p>+ IVA por mes · fundadores: {money(PRICING.consultorio * (1 - PRICING.founderDiscount))} los primeros 3 meses</p>
               <ul>
                 <li><Icon name="check" size={16} /> Instalación y carga de pacientes sin cargo</li>
                 <li><Icon name="check" size={16} /> Recepción y secretarias sin costo</li>
@@ -172,7 +172,7 @@ export default function Landing() {
             <div className="lp-price">
               <span className="lp-tag lp-tag-soft">Clínica · de 3 a 6 profesionales</span>
               <div className="lp-amount">{money(PRICING.clinica)}</div>
-              <p>+ IVA por mes · fundadores: {money(PRICING.clinica * (1 - PRICING.founderDiscount))} durante 12 meses</p>
+              <p>+ IVA por mes · fundadores: {money(PRICING.clinica * (1 - PRICING.founderDiscount))} los primeros 3 meses</p>
               <p className="lp-example">Con 7 profesionales o más, te armamos una propuesta a medida.</p>
             </div>
           </div>

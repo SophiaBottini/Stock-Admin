@@ -1,3 +1,4 @@
+import { activeSession, clinicForNumber, runBot } from './bot-server.js';
 // Lógica de los recordatorios automáticos. La usan las Edge Functions
 // enviar-recordatorios y whatsapp-webhook. No depende de Deno: se prueba con Node.
 import { dayLabel, normalizePhone } from './phone.js';
@@ -31,6 +32,7 @@ export function whatsapp({ token, phoneId, version = 'v24.0', apiUrl = 'https://
       },
     }),
     sendText: (to, text) => post({ to, type: 'text', text: { body: text } }),
+    send: (payload) => post(payload), // mensajes del bot: texto, botones o lista (ver bot-server.js)
   };
 }
 
@@ -86,7 +88,7 @@ function replyFor(action, applied, clinic, phone) {
 
 // Procesa lo que manda Meta al webhook: estados de entrega y respuestas de pacientes
 export async function handleWebhook({ db, wa, payload }) {
-  const out = { statuses: 0, replies: 0 };
+  const out = { statuses: 0, replies: 0, bot: 0, errors: [] };
   for (const entry of payload?.entry || []) {
     for (const change of entry.changes || []) {
       const v = change.value || {};
@@ -94,14 +96,24 @@ export async function handleWebhook({ db, wa, payload }) {
         must(await db.rpc('reminder_status', { pid: st.id, st: st.status, err: st.errors?.[0]?.title || null }));
         out.statuses += 1;
       }
+      // Clínica dueña del número que recibió el mensaje, si tiene el bot de turnos prendido
+      const clinic = v.metadata?.phone_number_id ? await clinicForNumber(db, v.metadata.phone_number_id).catch(() => null) : null;
+      const botOn = !!clinic?.bot_enabled;
       for (const msg of v.messages || []) {
-        const text = msg.button?.text || msg.interactive?.button_reply?.title || msg.text?.body || '';
-        const action = classify(msg.button?.payload || msg.interactive?.button_reply?.id, text);
-        const rows = must(await db.rpc('reminder_reply', {
+        const replyId = msg.interactive?.button_reply?.id || msg.interactive?.list_reply?.id || '';
+        const text = msg.button?.text || msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || msg.text?.body || '';
+        const payloadBtn = msg.button?.payload || (['CONFIRMAR', 'CANCELAR'].includes(replyId) ? replyId : '');
+        const action = classify(payloadBtn, text);
+        // A mitad de una charla con el bot, todo va al bot (salvo los botones del recordatorio)
+        const session = botOn && !payloadBtn ? await activeSession(db, clinic.id, msg.from).catch(() => null) : null;
+        const toBot = () => runBot({ db, wa, clinic, from: msg.from, input: { id: replyId && !payloadBtn ? replyId : '', text } })
+          .then(() => { out.bot += 1; }).catch((e) => { out.errors.push(String(e.message || e)); });
+        if (session?.inFlow || (botOn && replyId && !payloadBtn)) { await toBot(); continue; }
+        const rows = action === 'text' && botOn ? [] : must(await db.rpc('reminder_reply', {
           p_context: msg.context?.id || null, p_from: msg.from, p_action: action, p_body: text || `[${msg.type}]`, p_provider: msg.id,
         }));
         const row = rows?.[0];
-        if (!row) continue;
+        if (!row) { if (botOn) await toBot(); continue; }
         out.replies += 1;
         await wa.sendText(msg.from, replyFor(action, row.applied, row.clinic_name, row.clinic_phone)).catch(() => {});
       }

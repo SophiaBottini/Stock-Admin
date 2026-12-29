@@ -174,3 +174,36 @@ DENTAL_UPCOMING.push(
   a('dw11', 'o1', 'o6', '09:30', '10:30', 'Prueba de corona 21', 'booked', { offset: 5 }),
   a('dw12', 'o2', 'o12', '09:00', '10:00', 'Colocación de brackets', 'booked', { offset: 5 }),
 );
+
+// Nomenclador por obra social: código de la prestación, valor que paga la obra social y coseguro del paciente.
+// Los códigos y valores son ILUSTRATIVOS: cada consultorio carga o importa los de su convenio.
+const nom = (code, name, service, value, copay = 0) => ({ code, name, service, value, copay });
+export const DENTAL_NOMENCLADOR = {
+  OSDE: [
+    nom('01.01', 'Consulta. Examen, diagnóstico y plan de tratamiento', 'consulta', 9500),
+    nom('01.04', 'Consulta de urgencia', null, 11000),
+    nom('02.01', 'Obturación con amalgama, cavidad simple', null, 14500),
+    nom('02.08', 'Restauración con composite, cavidad simple', 'obturacion', 21000, 3000),
+    nom('02.15', 'Reconstrucción de ángulo con composite', null, 26000, 4000),
+    nom('03.01', 'Tratamiento de conducto, unirradicular', 'conducto', 62000, 8000),
+    nom('03.02', 'Tratamiento de conducto, multirradicular', null, 84000, 12000),
+    nom('05.01', 'Tartrectomía y cepillado mecánico', 'limpieza', 15000),
+    nom('05.02', 'Topicación con flúor', null, 6000),
+    nom('07.01', 'Sellante de fosas y fisuras (por pieza)', 'sellante', 7500),
+    nom('09.01', 'Radiografía periapical', 'radiografia', 5200),
+    nom('10.01', 'Extracción dentaria simple', 'extraccion', 24000, 2000),
+  ],
+  'Swiss Medical': [
+    nom('SM-0101', 'Consulta y diagnóstico', 'consulta', 10000),
+    nom('SM-0208', 'Obturación con composite', 'obturacion', 22000, 3500),
+    nom('SM-0501', 'Limpieza y fluor', 'limpieza', 16000),
+    nom('SM-0901', 'Radiografía periapical', 'radiografia', 5500),
+  ],
+};
+
+// Prestaciones ya realizadas, para ver la liquidación del mes
+DENTAL_PATIENTS.forEach((p) => {
+  if (p.id === 'o5') p.plan = [{ id: 'pz1', tooth: null, service: 'limpieza', faces: [], status: 'realizado', code: '05.01', doneAt: '2026-12-09' }, { id: 'pz2', tooth: 24, service: 'obturacion', faces: ['O', 'D'], status: 'realizado', code: '02.08', doneAt: '2026-12-16' }];
+  if (p.id === 'o10') p.plan = [{ id: 'pz3', tooth: 16, service: 'sellante', faces: ['O'], status: 'realizado', code: '07.01', doneAt: '2026-12-11' }, { id: 'pz4', tooth: 26, service: 'sellante', faces: ['O'], status: 'realizado', code: '07.01', doneAt: '2026-12-11' }];
+  if (p.id === 'o1') p.plan = (p.plan || []).map((i) => (i.status === 'realizado' ? { ...i, doneAt: i.doneAt || '2026-12-02' } : i));
+});

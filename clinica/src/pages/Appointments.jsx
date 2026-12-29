@@ -86,7 +86,7 @@ export default function Appointments() {
                     <td className="nowrap">{a.start}–{a.end}</td>
                     <td><Link className="link" to={`${base}/pacientes/${p.id}`}>{p.name}</Link></td>
                     <td className="nowrap">{doctorById(a.doctorId)?.name || '—'}</td>
-                    <td>{a.mode === 'tele' ? `Teleconsulta · ${a.reason}` : a.reason}</td>
+                    <td>{a.mode === 'tele' ? `Teleconsulta · ${a.reason}` : a.reason}{a.source === 'bot' && <span className="chip chip-green small-chip" title="Lo reservó el paciente por WhatsApp">Bot</span>}</td>
                     <td>{p.insurance}{a.auth?.status === 'cargado' && <span className="chip chip-green chip-xs" title={`Token ${a.auth.token} · ${a.auth.at}`}>token ✓</span>}{a.auth?.status === 'pendiente' && <span className="chip chip-amber chip-xs">falta token</span>}{!a.auth && needsToken(p) && a.status === 'booked' && <span className="muted small"> · pide token</span>}</td>
                     <td><StatusChip status={a.status} /></td>
                     <td className="right nowrap">

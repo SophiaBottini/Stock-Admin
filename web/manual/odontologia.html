@@ -83,7 +83,7 @@
 
   <nav class="toc" aria-label="Secciones">
     <div class="wrap">
-      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#pacientes-alta">4. Pacientes y token</a><a href="#turnos">5. Turnos</a><a href="#ficha">6. Ficha</a><a href="#odontograma">7. Odontograma</a><a href="#plan">8. Plan</a><a href="#estudios">9. Estudios</a><a href="#evolucion">10. Evolución y recetas</a><a href="#whatsapp">11. WhatsApp</a><a href="#facturacion">12. Facturación</a><a href="#preguntas">Preguntas</a>
+      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#pacientes-alta">4. Pacientes y token</a><a href="#turnos">5. Turnos</a><a href="#ficha">6. Ficha</a><a href="#odontograma">7. Odontograma</a><a href="#plan">8. Plan</a><a href="#estudios">9. Estudios</a><a href="#evolucion">10. Evolución y recetas</a><a href="#whatsapp">11. WhatsApp</a><a href="#facturacion">12. Facturación</a><a href="#nomenclador">13. Nomenclador</a><a href="#preguntas">Preguntas</a>
     </div>
   </nav>
 
@@ -267,6 +267,20 @@
       <p class="lead"><strong>Facturación</strong> lista las prestaciones del día con el total, lo que se le cobra a la obra social y lo que paga el paciente en caja.</p>
       <figure><img src="img/8-facturacion.jpg" alt="Facturación del día: total facturado, a cobrar a obras sociales y cobrado en caja, con detalle por paciente y prestación" loading="lazy" /><figcaption>El cierre del día separado por obra social y caja.</figcaption></figure>
       <p><strong>Reportes</strong> muestra cuántos pacientes atendió cada profesional, los ausentes y la ocupación de la agenda.</p>
+    </section>
+
+    <section id="nomenclador">
+      <h2>13. Nomenclador de obras sociales y liquidación</h2>
+      <p class="lead">Para trabajar con OSDE (y cualquier otra obra social) con los códigos de su nomenclador.</p>
+      <ol class="steps">
+        <li>Entrá a <strong>Nomenclador</strong>, en el menú de la izquierda, y elegí la obra social arriba.</li>
+        <li>Cargá los códigos de a uno con <strong>Agregar código</strong>, o tocá <strong>Importar desde Excel</strong>: copiá las columnas código, descripción, valor y coseguro de tu planilla y pegalas. También se puede elegir un archivo CSV.</li>
+        <li>En <strong>Se usa para</strong>, vinculá cada código con la prestación del sistema (limpieza, arreglo, conducto…). Así, cuando a un paciente de esa obra social se le carga la prestación en el plan de tratamiento, el código se pone solo. Igual se puede elegir otro código a mano.</li>
+        <li>En <strong>Liquidación del mes</strong> aparecen todas las prestaciones marcadas como realizadas a pacientes de esa obra social, con fecha, afiliado, código, pieza, caras y token. <strong>Exportar para presentar</strong> baja la planilla para cargarla o mandarla a la obra social.</li>
+      </ol>
+      <figure><img src="img/16-nomenclador.jpg" alt="Pantalla de nomenclador con los códigos de OSDE, su descripción, la prestación vinculada, el valor y el coseguro" loading="lazy" /><figcaption>Los códigos de cada obra social, editables.</figcaption></figure>
+      <figure><img src="img/17-liquidacion.jpg" alt="Liquidación del mes de OSDE con las prestaciones realizadas, código, pieza, token y valor" loading="lazy" /><figcaption>La liquidación del mes, lista para exportar.</figcaption></figure>
+      <p class="note">En la demo, los códigos y valores de OSDE son ilustrativos. Cada consultorio carga los de su convenio.</p>
     </section>
 
     <section id="preguntas">
