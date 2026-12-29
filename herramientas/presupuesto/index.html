@@ -116,7 +116,7 @@
         <label class="check"><input type="checkbox" name="founder" checked /> Precio de cliente fundador</label>
         <div class="two">
           <label>Descuento fundador (%)<input id="disc" name="disc" type="number" min="0" max="100" value="20" /></label>
-          <label>Durante (meses)<input id="discMonths" name="discMonths" type="number" min="1" max="36" value="12" /></label>
+          <label>Durante (meses)<input id="discMonths" name="discMonths" type="number" min="1" max="36" value="3" /></label>
         </div>
         <label>Implementación, pago único (sin IVA)<input id="setup" name="setup" inputmode="numeric" value="120.000" /></label>
         <div class="two">
@@ -217,7 +217,7 @@
   <script>
   (function () {
     var SITE = { whatsapp: '5491134745947', email: '' };
-    var KEY = 'cardo-presupuesto-v1';
+    var KEY = 'cardo-presupuesto-v2';
     var f = document.getElementById('f');
     var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
     var money = function (n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); };
@@ -280,7 +280,7 @@
       if (autoPrice) { f.price.value = p.price.toLocaleString('es-AR'); d.price = f.price.value; }
       var list = num(d.price);
       var disc = d.founder ? Math.min(100, Math.max(0, Number(d.disc) || 0)) : 0;
-      var months = Number(d.discMonths) || 12;
+      var months = Number(d.discMonths) || 3;
       var net = list * (1 - disc / 100);
       var iva = net * 0.21;
       var date = d.date || todayISO();
@@ -419,7 +419,7 @@
     });
     document.getElementById('reset').addEventListener('click', function () {
       ['clinic', 'contact', 'city', 'phone', 'note'].forEach(function (k) { f[k].value = ''; });
-      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 50; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 12; f.valid.value = 15; f.founder.checked = true;
+      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 50; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.valid.value = 15; f.founder.checked = true;
       f.start.value = 'A coordinar con el consultorio'; f.date.value = todayISO(); autoPrice = true; render(); f.clinic.focus();
     });
     render();
