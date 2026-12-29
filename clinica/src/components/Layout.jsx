@@ -12,6 +12,7 @@ const NAV = [
     { to: '/turnos', icon: 'calendar', label: 'Turnos' },
     { to: '/pacientes', icon: 'record', label: 'Pacientes' },
     { to: '/recordatorios', icon: 'chat', label: 'Recordatorios' },
+    { to: '/bot', icon: 'bot', label: 'Bot de WhatsApp' },
     { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs', show: 'clinical', medicalOnly: true },
     { to: '/farmacia', icon: 'pill', label: 'Farmacia', show: 'clinical', medicalOnly: true },
   ] },

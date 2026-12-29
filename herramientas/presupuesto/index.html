@@ -76,7 +76,7 @@
     .accept { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 12.5px; color: var(--muted); }
     .accept div { border-top: 1px solid #b8c2cf; padding-top: 6px; }
 
-    .doc.capturing { border: 0; box-shadow: none; border-radius: 0; width: 794px; padding: 36px 40px; }
+    .doc.capturing { border: 0; box-shadow: none; border-radius: 0; width: 794px; padding: 24px 40px; }
     @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .panel { position: static; } .doc { padding: 28px 22px; } .parties { grid-template-columns: 1fr; } .includes ul { columns: 1; } }
     @page { size: A4; margin: 14mm; }
     @media print {
@@ -113,6 +113,10 @@
             <select id="product" name="product"><option value="odonto">Alivia Odontología</option><option value="clinica">Alivia Clínica</option></select>
           </label>
           <label>Profesionales<input id="pros" name="pros" type="number" min="1" max="50" value="1" /></label>
+        </div>
+        <div class="two">
+          <label>Abono mínimo (USD)<input id="minUsd" name="minUsd" type="number" min="0" value="200" /></label>
+          <label>Dólar oficial ($)<input id="usd" name="usd" type="number" min="1" value="1655" /></label>
         </div>
         <label>Abono mensual de lista (sin IVA)<input id="price" name="price" inputmode="numeric" /></label>
         <span class="hint" id="planHint"></span>
@@ -226,7 +230,7 @@
   <script>
   (function () {
     var SITE = { whatsapp: '5491134745947', email: '' };
-    var KEY = 'cardo-presupuesto-v3';
+    var KEY = 'cardo-presupuesto-v4';
     var f = document.getElementById('f');
     var $ = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
     var money = function (n) { return '$ ' + Math.round(n).toLocaleString('es-AR'); };
@@ -235,12 +239,14 @@
     var fmtDate = function (iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }); };
     var addDays = function (iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
-    // Precio: $45.000 + IVA cada 2 profesionales (se redondea para arriba)
+    // Precio: $45.000 + IVA cada 2 profesionales (se redondea para arriba), con un abono mínimo en dólares
     var PER_PAIR = 45000;
-    var plan = function (pros) {
+    var plan = function (pros, minPesos) {
       var pairs = Math.max(1, Math.ceil(pros / 2));
-      if (pros <= 2) return { name: 'Plan Consultorio', range: 'hasta 2 profesionales', price: PER_PAIR };
-      return { name: 'Plan Clínica', range: pairs + ' módulos de 2 profesionales ($ 45.000 c/u)', price: pairs * PER_PAIR };
+      var base = pairs * PER_PAIR;
+      var p = pros <= 2 ? { name: 'Plan Consultorio', range: 'hasta 2 profesionales', price: base } : { name: 'Plan Clínica', range: pairs + ' módulos de 2 profesionales ($ 45.000 c/u)', price: base };
+      if (minPesos > base) { p.price = minPesos; p.range += ' · abono mínimo'; }
+      return p;
     };
 
     var INCLUDES = {
@@ -252,7 +258,7 @@
         'Carpeta de estudios por paciente: panorámicas, radiografías, fotos y PDF',
         'Evoluciones, antecedentes, alergias y recetas',
         'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
-        'Bot de WhatsApp: recordatorio automático de cada turno; el paciente confirma o cancela con un botón y la agenda se actualiza sola',
+        'Bot de WhatsApp las 24 horas: da turnos, registra pacientes nuevos y recuerda cada turno; el paciente confirma, cancela o cambia solo',
         'Accesos separados para profesionales y recepción, sin cargo por usuario',
         'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
         'Reportes de turnos, ausencias y facturación',
@@ -266,7 +272,7 @@
         'Historia clínica con antecedentes, alergias, medicación y evoluciones',
         'Recetas, pedidos de laboratorio y carpeta de estudios por paciente',
         'Obras sociales y prepagas: plan, n.º de afiliado y token de cada atención',
-        'Bot de WhatsApp: recordatorio automático de cada turno; el paciente confirma o cancela con un botón y la agenda se actualiza sola',
+        'Bot de WhatsApp las 24 horas: da turnos, registra pacientes nuevos y recuerda cada turno; el paciente confirma, cancela o cambia solo',
         'Accesos separados para profesionales, recepción y administración, sin cargo por usuario',
         'Facturación del día: lo que cubre la obra social y lo que paga el paciente',
         'Reportes de turnos, ausencias y facturación',
@@ -286,7 +292,8 @@
     var render = function () {
       var d = read(); state = d;
       var pros = Math.max(1, Number(d.pros) || 1);
-      var p = plan(pros);
+      var rate = Number(d.usd) || 1655;
+      var p = plan(pros, Math.ceil(((Number(d.minUsd) || 0) * rate) / 1000) * 1000);
       if (autoPrice) { f.price.value = p.price.toLocaleString('es-AR'); d.price = f.price.value; }
       var list = num(d.price);
       var disc = d.founder ? Math.min(100, Math.max(0, Number(d.disc) || 0)) : 0;
@@ -318,8 +325,9 @@
       var V = [
         ['Sistema de gestión: agenda, ficha clínica' + (d.product === 'clinica' ? '' : ' y odontograma') + ', obras sociales y reportes', 'Precio de mercado por profesional: $ 25.900 × ' + pros, 25900 * pros],
         ['Bot de WhatsApp: recordatorio, confirmación y cancelación automática de turnos', 'Se cobra como módulo aparte', 34800],
+        ['Bot que da turnos por WhatsApp las 24 horas: el paciente elige día y horario, se registra y cancela o cambia solo', 'Asistente virtual: otros sistemas lo cobran $ 10.000 × profesional', 10000 * pros],
+        ['Servidor en la nube con copias de seguridad diarias', 'Valor de referencia: USD 25 por mes', Math.round(25 * rate)],
         ['Soporte de lunes a viernes de 9 a 18 por WhatsApp, con el equipo que desarrolla el sistema', 'Valor de referencia', 30000],
-        ['Usuarios de recepción y administración', 'Otros sistemas cobran por usuario o por agenda', 0],
         ['Nomenclador de obras sociales y liquidación mensual', 'Incluido', 0],
       ];
       var vTotal = V.reduce(function (a, v) { return a + v[2]; }, 0);
@@ -335,7 +343,7 @@
       var setupNet = setup * (1 - sdisc / 100);
       var items = ['<li>Puesta en la nube del consultorio: profesionales, horarios, prestaciones, precios y obras sociales.</li>'];
       if (d.migrate) items.push('<li>Migración de su agenda actual (turnos futuros) y de su lista de pacientes desde el sistema, planilla o calendario que usa hoy.</li>');
-      if (d.whatsapp) items.push('<li>Conexión de su número de WhatsApp a la plataforma oficial de Meta y configuración de los recordatorios automáticos con confirmación y cancelación.</li>');
+      if (d.whatsapp) items.push('<li>Conexión de su número de WhatsApp a Meta y configuración del bot de turnos y los recordatorios.</li>');
       items.push('<li>Capacitación al equipo (profesionales y recepción) y acompañamiento durante el primer mes.</li>');
       var srows = '<tr><td>Implementación<ul style="margin:6px 0 0;padding-left:16px;font-size:12.5px;color:#64748b">' + items.join('') + '</ul></td><td class="r">' + (setup > 0 ? money(setup) : '<span class="neg"><strong>Bonificada</strong></span>') + '</td></tr>';
       if (setup > 0 && sdisc >= 100) srows = srows.replace('<td class="r">' + money(setup) + '</td>', '<td class="r"><s style="color:#94a3b8">' + money(setup) + '</s><br><span class="neg"><strong>Bonificada 100 %</strong></span></td>');
@@ -349,12 +357,11 @@
         'Los precios se actualizan cada 3 meses según el índice de precios al consumidor (INDEC), con aviso previo.',
         'Sin permanencia mínima: se puede dar de baja avisando con 30 días de anticipación.',
         'Los datos son del consultorio: ante una baja se entregan exportados (pacientes, turnos y fichas).',
-        'Bot de WhatsApp incluido con uso razonable (hasta 500 mensajes por mes); por encima se cotiza aparte. Los mensajes salen desde el número del consultorio.',
-        'Soporte por WhatsApp de lunes a viernes, de 9 a 18.',
-        (num(d.setup) && (Number(d.setupDisc) || 0) < 100) ? 'La implementación se abona una sola vez, al confirmar.' : 'La implementación no tiene costo.',
+        'Bot de WhatsApp incluido: hasta 500 recordatorios por mes (por encima se cotiza aparte); las charlas para dar turnos no tienen límite. Los mensajes salen desde el número del consultorio.',
+        (num(d.setup) && (Number(d.setupDisc) || 0) < 100) ? 'La implementación se abona una sola vez, al confirmar.' : '',
         'Puesta en marcha: ' + (d.start || 'a coordinar') + '.',
       ];
-      document.getElementById('terms').innerHTML = terms.map(function (t) { return '<li>' + t.replace(/</g, '&lt;') + '</li>'; }).join('');
+      document.getElementById('terms').innerHTML = terms.filter(Boolean).map(function (t) { return '<li>' + t.replace(/</g, '&lt;') + '</li>'; }).join('');
       var note = $('note'); note.hidden = !d.note; note.textContent = d.note || '';
       var wa = SITE.whatsapp ? '+' + SITE.whatsapp.replace(/^(\d{2})(\d)(\d{2})(\d{4})(\d{4})$/, '$1 $2 $3 $4-$5') : '';
       $('contactUs').textContent = ['WhatsApp ' + wa, SITE.email].filter(function (x) { return x && x.trim() !== 'WhatsApp'; }).join(' · ');
@@ -414,7 +421,7 @@
         var k = canvas.width / el.offsetWidth;
         var stops = cuts.map(function (c) { return Math.round(c * k); }).sort(function (a, b) { return a - b; });
         var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
-        var W = 210, H = 297, M = 10, w = W - 2 * M, pageH = H - 2 * M;
+        var W = 210, H = 297, M = 8, w = W - 2 * M, pageH = H - 2 * M;
         var pxPerMm = canvas.width / w, slice = Math.floor(pageH * pxPerMm), y = 0, first = true;
         while (y < canvas.height) {
           var h = Math.min(slice, canvas.height - y);
@@ -447,7 +454,7 @@
     });
     document.getElementById('reset').addEventListener('click', function () {
       ['clinic', 'contact', 'city', 'phone', 'note'].forEach(function (k) { f[k].value = ''; });
-      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 100; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.valid.value = 15; f.founder.checked = true;
+      f.pros.value = 1; f.setup.value = '120.000'; f.setupDisc.value = 100; f.migrate.checked = true; f.whatsapp.checked = true; f.disc.value = 20; f.discMonths.value = 3; f.minUsd.value = 200; f.usd.value = 1655; f.valid.value = 15; f.founder.checked = true;
       f.start.value = 'A coordinar con el consultorio'; f.date.value = todayISO(); autoPrice = true; render(); f.clinic.focus();
     });
     render();
