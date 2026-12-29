@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cardo Software · Sistemas de gestión para clínicas y comercios en Argentina</title>
-  <meta name="claude:search" content="Sitio web de una empresa de software argentina que vende dos sistemas de gestión: uno para clínicas y consultorios y otro para locales de ropa. Tiene portada con capturas, soluciones, precios, preguntas frecuentes y formulario para pedir una demo. Estilo landing SaaS claro con verde menta y azul oscuro." />
+  <meta name="claude:search" content="Sitio web de una empresa de software argentina que vende dos sistemas de gestión: uno para clínicas y consultorios y otro para locales de ropa. Tiene portada con capturas, acceso directo a las demos, soluciones, precios por consultorio, preguntas frecuentes y formulario para pedir una demo. Estilo landing SaaS claro con verde menta y azul oscuro." />
   <meta name="description" content="Sistemas de gestión en la nube para clínicas, consultorios y locales de ropa en Argentina. Turnos, historia clínica y recordatorios por WhatsApp; stock, ventas y sucursales. Soporte local." />
   <meta property="og:title" content="Cardo Software · Sistemas de gestión para clínicas y comercios" />
   <meta property="og:description" content="Turnos, historia clínica y recordatorios por WhatsApp para clínicas. Stock, ventas y sucursales para locales de ropa. Hecho en Argentina." />
@@ -31,6 +31,7 @@
       </a>
       <nav class="nav-links" aria-label="Principal">
         <a href="#soluciones">Soluciones</a>
+        <a href="#demos">Probar demo</a>
         <a href="#como-trabajamos">Cómo trabajamos</a>
         <a href="#precios">Precios</a>
         <a href="#preguntas">Preguntas</a>
@@ -39,7 +40,7 @@
       <button class="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil"><span></span><span></span></button>
     </div>
     <div class="menu-movil" id="menu-movil" hidden>
-      <a href="#soluciones">Soluciones</a><a href="#como-trabajamos">Cómo trabajamos</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto">Quiero una demo</a>
+      <a href="#soluciones">Soluciones</a><a href="#demos">Probar demo</a><a href="#como-trabajamos">Cómo trabajamos</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto">Quiero una demo</a>
     </div>
   </header>
 
@@ -53,7 +54,7 @@
           <p class="lead">Gestión en la nube para <strong>clínicas y consultorios</strong> y para <strong>locales de ropa</strong>. Lo usás desde la compu o el celular, y te acompañamos con soporte por WhatsApp de personas que conocen tu rubro.</p>
           <div class="cta-row">
             <a href="#contacto" class="btn btn-primary">Quiero una demo <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a href="#soluciones" class="btn btn-ghost">Ver soluciones</a>
+            <a href="#demos" class="btn btn-ghost">Probar la demo de Alivia</a>
           </div>
           <ul class="checks">
             <li>Demo de 15 minutos, sin compromiso</li>
@@ -77,6 +78,27 @@
         <div><strong>Datos protegidos</strong><span>Accesos por rol y copias de seguridad</span></div>
         <div><strong>Soporte local</strong><span>Por WhatsApp, en horario comercial</span></div>
         <div><strong>Sin contratos</strong><span>Pagás mes a mes</span></div>
+      </div>
+    </section>
+
+
+    <!-- ===== Demos ===== -->
+    <section class="demos" id="demos">
+      <div class="wrap">
+        <p class="kicker">Probalo ahora</p>
+        <h2>Entrá a la demo de Alivia</h2>
+        <p class="sub">Sin registrarte ni poner contraseña. Es un consultorio de ejemplo con pacientes inventados: tocá todo lo que quieras.</p>
+        <div class="demo-grid">
+          <a class="demo-card" href="demo/odontologia/index.html">
+            <img src="manual/img/3-ficha-odontograma.jpg" alt="Ficha odontológica con odontograma" loading="lazy" width="1800" height="1125" />
+            <span class="demo-body"><strong>Consultorio odontológico</strong><small>Agenda, odontograma, plan de tratamiento y presupuesto</small><span class="demo-go">Entrar a la demo →</span></span>
+          </a>
+          <a class="demo-card" href="demo/clinica/index.html">
+            <img src="img/alivia-hoy.png" alt="Pantalla del día de una clínica" loading="lazy" width="1440" height="900" />
+            <span class="demo-body"><strong>Clínica médica</strong><small>Agenda de varios médicos, sala de espera e historia clínica</small><span class="demo-go">Entrar a la demo →</span></span>
+          </a>
+        </div>
+        <p class="demo-help">Arriba a la derecha de la demo podés elegir <strong>Ver como profesional</strong> o <strong>recepción</strong>. ¿Primera vez? Mirá el <a href="manual/odontologia.html">manual de usuario</a>.</p>
       </div>
     </section>
 
@@ -185,17 +207,22 @@
       <div class="wrap">
         <p class="kicker">Precios</p>
         <h2>Abono mensual en pesos, sin sorpresas</h2>
-        <p class="sub">Incluye actualizaciones, copias de seguridad y soporte. Sin costo de instalación para clientes fundadores.</p>
+        <p class="sub">Un abono por consultorio, no por profesional. Incluye actualizaciones, copias de seguridad, puesta en marcha y soporte.</p>
         <div class="prices">
           <article class="price">
             <span class="badge badge-teal">Alivia</span>
             <h3>Clínicas y consultorios</h3>
-            <p class="amount"><s>$24.900</s> <strong>$12.450</strong><small> + IVA por profesional / mes</small></p>
-            <p class="note">Precio fundador: 50 % durante 12 meses para las primeras 10 clínicas.</p>
+            <div class="tiers">
+              <div class="tier"><span>Consultorio<small>hasta 2 profesionales</small></span><p class="amount"><strong>$45.000</strong><small>+ IVA / mes</small></p></div>
+              <div class="tier"><span>Clínica<small>de 3 a 6 profesionales</small></span><p class="amount"><strong>$95.000</strong><small>+ IVA / mes</small></p></div>
+              <div class="tier"><span>Centro<small>7 profesionales o más</small></span><p class="amount"><strong>A medida</strong></p></div>
+            </div>
+            <p class="note">Clientes fundadores: 20 % de descuento durante los primeros 12 meses.</p>
             <ul class="feat feat-sm">
               <li>Recepción y administración sin costo extra</li>
               <li>Recordatorios por WhatsApp incluidos (cupo mensual)</li>
-              <li>Agenda, historia clínica, recetas y reportes</li>
+              <li>Carga de tus datos y capacitación incluidas</li>
+              <li>Soporte por WhatsApp con personas, no bots</li>
             </ul>
             <a href="#contacto" class="btn btn-primary btn-block" data-rubro="Clínica o consultorio">Quiero ser fundador</a>
           </article>

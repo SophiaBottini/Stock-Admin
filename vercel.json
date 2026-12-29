@@ -3,5 +3,5 @@
   "installCommand": "echo sin dependencias",
   "buildCommand": "echo web estatica",
   "outputDirectory": "web",
-  "cleanUrls": true
+  "trailingSlash": true
 }

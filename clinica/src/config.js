@@ -8,7 +8,9 @@ export const CONTACT = {
 };
 
 export const PRICING = {
-  full: 24900,     // + IVA por profesional por mes
-  founder: 12450,  // 50 % durante 12 meses
+  // Abono por consultorio, + IVA por mes
+  consultorio: 45000, // hasta 2 profesionales
+  clinica: 95000,     // de 3 a 6 profesionales
+  founderDiscount: 0.2, // 20 % durante 12 meses
   founderSpots: 10,
 };
