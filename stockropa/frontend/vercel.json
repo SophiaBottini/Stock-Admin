@@ -1,8 +1,7 @@
 {
   "framework": null,
-  "installCommand": "cd ../../clinica && npm ci --no-audit --no-fund",
-  "buildCommand": "rm -rf dist && mkdir dist && cp -r ../../web/. dist/ && cd ../../clinica && VITE_PORTAL=1 npx vite build --base /portal/ --outDir ../stockropa/frontend/dist/portal --emptyOutDir",
+  "installCommand": "echo sin dependencias",
+  "buildCommand": "rm -rf dist && mkdir dist && cp -r ../../web/. dist/",
   "outputDirectory": "dist",
-  "trailingSlash": true,
-  "rewrites": [{ "source": "/portal/:path*", "destination": "/portal/index.html" }]
+  "trailingSlash": true
 }

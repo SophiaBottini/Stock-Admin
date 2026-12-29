@@ -4,6 +4,8 @@ window.SITE = {
   whatsapp: '5491134745947',
   // Mail de ventas. Ej.: 'hola@tuempresa.com.ar'
   email: '',
+  // Dirección del sistema Alivia (el proyecto aparte en Vercel), para el botón «Ingresar». Ej.: 'https://alivia-app.vercel.app'
+  app: '',
   // Demos públicas (dejalas vacías para ocultar el botón "Probar la demo")
   demos: {
     alivia: 'demo/clinica/index.html',

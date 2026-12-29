@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Flyer · Alivia para consultorios odontológicos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink: #12233b; --ink-2: #1d3554; --mint: #3ddba6; --teal: #2a9bb7; --teal-bg: #e4f3f7; --muted: #5b6b82; --line: #e5eaf0; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1350px; }
+  body { font-family: Manrope, system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  .flyer { position: relative; width: 1080px; height: 1350px; display: flex; flex-direction: column; }
+
+  .top { position: relative; background: radial-gradient(900px 520px at 85% -10%, #24507a 0%, transparent 60%), linear-gradient(160deg, var(--ink) 0%, #0e1c30 100%); color: #fff; padding: 64px 72px 0; height: 720px; overflow: hidden; }
+  .top::after { content: ""; position: absolute; inset: auto -120px -160px auto; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(61, 219, 166, .22), transparent 65%); }
+  .brandrow { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: inline-flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; letter-spacing: -.02em; }
+  .brand em { font-style: normal; font-weight: 500; opacity: .7; margin-left: 4px; }
+  .tag { font-size: 20px; font-weight: 700; color: var(--mint); background: rgba(61, 219, 166, .12); border: 1px solid rgba(61, 219, 166, .35); padding: 9px 18px; border-radius: 999px; }
+  h1 { font-size: 70px; line-height: 1.02; letter-spacing: -.035em; font-weight: 800; margin-top: 44px; max-width: 860px; }
+  h1 span { color: var(--mint); }
+  .sub { font-size: 25px; line-height: 1.4; color: #c9d6e6; margin-top: 18px; max-width: 900px; }
+  .sub b { color: #fff; font-weight: 700; }
+
+  .shot { position: absolute; left: 72px; right: 72px; top: 545px; height: 375px; border-radius: 22px; background: #fff; box-shadow: 0 40px 90px -30px rgba(5, 15, 30, .55), 0 0 0 1px rgba(255, 255, 255, .08); overflow: hidden; z-index: 2; }
+  .shot .bar { height: 34px; background: #f1f4f8; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .shot .bar i { width: 11px; height: 11px; border-radius: 50%; background: #d5dce6; display: block; }
+  .shot img { display: block; width: 100%; height: calc(100% - 34px); object-fit: cover; object-position: 0 0; }
+  .badge { position: absolute; z-index: 3; background: #fff; border-radius: 16px; box-shadow: 0 18px 40px -16px rgba(18, 35, 59, .45); padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 700; }
+  .badge small { display: block; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .badge .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .b1 { right: 40px; top: 610px; }
+  .b1 .ic { background: #e3f6ee; }
+  .b2 { left: 40px; top: 845px; }
+  .b2 .ic { background: var(--teal-bg); }
+
+  .bottom { flex: 1; padding: 228px 72px 0; display: flex; flex-direction: column; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 36px; }
+  .f { display: flex; gap: 14px; align-items: flex-start; font-size: 21px; line-height: 1.32; font-weight: 600; }
+  .f small { display: block; font-size: 17px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .f svg { flex: none; margin-top: 2px; }
+
+  .cta { margin-top: auto; margin-bottom: 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--teal-bg); border-radius: 22px; padding: 24px 30px; }
+  .cta .perks { font-size: 19px; font-weight: 700; color: #1f6f86; line-height: 1.45; }
+  .cta .perks span { display: block; font-size: 17px; font-weight: 500; color: var(--muted); }
+  .wa { display: flex; align-items: center; gap: 14px; background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 24px; font-weight: 800; font-size: 28px; letter-spacing: -.01em; white-space: nowrap; }
+  .wa small { display: block; font-size: 15px; font-weight: 600; color: var(--mint); letter-spacing: 0; }
+</style>
+</head>
+<body>
+<div class="flyer">
+  <section class="top">
+    <div class="brandrow">
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff" fill-opacity=".1" /><path d="M9 16.5 14 21l9-10" fill="none" stroke="#3ddba6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span>Cardo<em>Software</em></span>
+      </div>
+      <span class="tag">Alivia · Odontología</span>
+    </div>
+    <h1>Tu consultorio odontológico, <span>ordenado y en la nube.</span></h1>
+    <p class="sub">Agenda, odontograma, obras sociales y recordatorios por WhatsApp.<br /><b>Todo en un solo sistema</b>, desde la compu o el celular.</p>
+  </section>
+
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/ficha.jpg" alt="" /></div>
+  <div class="badge b1"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10a36f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-4-7.5L21 3v5h-5" /></svg></span><div>Turno confirmado<small>El paciente respondió por WhatsApp</small></div></div>
+  <div class="badge b2"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2a9bb7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg></span><div>Token OSDE cargado<small>Listo para la liquidación del mes</small></div></div>
+
+  <section class="bottom">
+    <div class="features">
+      <div class="f"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f6ee" /><path d="m7.5 12.3 3 3 6-6.6" fill="none" stroke="#10a36f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg><div>Agenda de cada profesional<small>Sala de espera con número de turno</small></div></div>
+      <div class="f"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f6ee" /><path d="m7.5 12.3 3 3 6-6.6" fill="none" stroke="#10a36f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg><div>Odontograma y plan de tratamiento<small>Con presupuesto por pieza</small></div></div>
+      <div class="f"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f6ee" /><path d="m7.5 12.3 3 3 6-6.6" fill="none" stroke="#10a36f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg><div>Recordatorios por WhatsApp<small>Confirman o cancelan con un botón</small></div></div>
+      <div class="f"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f6ee" /><path d="m7.5 12.3 3 3 6-6.6" fill="none" stroke="#10a36f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg><div>Obras sociales y prepagas<small>Token, nomenclador y liquidación</small></div></div>
+      <div class="f"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f6ee" /><path d="m7.5 12.3 3 3 6-6.6" fill="none" stroke="#10a36f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg><div>Panorámicas y estudios<small>Guardados en la ficha de cada paciente</small></div></div>
+      <div class="f"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e3f6ee" /><path d="m7.5 12.3 3 3 6-6.6" fill="none" stroke="#10a36f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg><div>Un usuario para cada persona<small>Recepción no ve las fichas clínicas</small></div></div>
+    </div>
+    <div class="cta">
+      <div class="perks">Implementación sin costo<br />Soporte de lunes a viernes de 9 a 18<span>Te pasamos tus pacientes desde Excel</span></div>
+      <div class="wa">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="#3ddba6" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z" /></svg>
+        <div><small>Pedí tu demo gratis</small>11 3474-5947</div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
