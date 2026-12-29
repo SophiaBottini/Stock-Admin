@@ -250,3 +250,17 @@ h1, h2, h3 { color: var(--ink); line-height: 1.15; margin: 0; letter-spacing: -.
 @media (max-width: 760px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } .demos { padding: 56px 0; } }
 @media (prefers-reduced-motion: reduce) { .demo-card { transition: none; } }
 .price > .badge { align-self: flex-start; }
+
+/* Planes sin precios */
+.plans .plan { display: block; padding: 12px 14px; }
+.plans .plan > span small { margin-top: 3px; line-height: 1.45; }
+.plans .plan em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-bg); padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+.plans .plan-star { background: var(--teal-bg); outline: 1.5px solid rgba(42, 155, 183, .35); }
+
+/* Rubros */
+.rubros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.rubro { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.rubro h3 { margin: 4px 0 0; font-size: 19px; }
+.rubro p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.rubro-otro { background: var(--tint); }
+@media (max-width: 900px) { .rubros { grid-template-columns: 1fr; } }

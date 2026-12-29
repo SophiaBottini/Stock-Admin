@@ -65,7 +65,9 @@ export function Login() {
 
   return (
     <AuthShell title="Ingresar" subtitle="Entrá con el mail y la contraseña de tu usuario."
-      foot={import.meta.env.VITE_PORTAL === '1' ? <>¿No tenés usuario? Pedíselo a quien administra el equipo de tu consultorio.</> : <>¿Tu clínica todavía no usa Alivia? <Link to="/registro" className="link">Creá una cuenta</Link></>}>
+      foot={import.meta.env.VITE_SIGNUP === '0'
+        ? <>¿No tenés usuario? Pedíselo a quien administra el equipo de tu consultorio.</>
+        : <>¿Tu consultorio todavía no usa Alivia? <Link to="/registro" className="link">Creá el espacio de tu consultorio</Link><br /><span className="muted">¿Trabajás en uno que ya lo usa? Pedile tu usuario a quien lo administra.</span></>}>
       <form className="form" onSubmit={submit}>
         <label>Mail<input type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Contraseña<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -109,7 +111,7 @@ export function Signup() {
   });
 
   return (
-    <AuthShell title="Crear cuenta" subtitle="Si te invitaron a una clínica, usá el mismo mail de la invitación."
+    <AuthShell title="Creá el espacio de tu consultorio" subtitle="Vas a ser quien lo administra: después creás los usuarios de tu equipo desde «Equipo»."
       foot={<>¿Ya tenés usuario? <Link to="/ingresar" className="link">Ingresá</Link></>}>
       <form className="form" onSubmit={submit}>
         <label>Nombre y apellido<input required autoComplete="name" autoFocus value={f.name} onChange={set('name')} placeholder="Dra. Sofía Benítez" /></label>
@@ -206,7 +208,7 @@ export function Onboarding() {
 
   return (
     <AuthShell title="Tu clínica" subtitle="Cargá los datos básicos. Después sumás al resto del equipo desde «Equipo»."
-      foot={<>¿Te invitaron a una clínica? Pedí que te inviten con <strong>{user.email}</strong> y volvé a entrar. · <button className="link" onClick={signOut}>Salir</button></>}>
+      foot={<>¿Trabajás en un consultorio que ya usa Alivia? Pedile tu usuario a quien lo administra. · <button className="link" onClick={signOut}>Salir</button></>}>
       <form className="form" onSubmit={submit}>
         <label>Nombre de la clínica<input required autoFocus value={f.clinic} onChange={set('clinic')} placeholder="Centro Médico Palermo" /></label>
         <label>Ciudad<input value={f.city} onChange={set('city')} placeholder="CABA" /></label>

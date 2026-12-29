@@ -6,11 +6,11 @@ Demo funcional (frontend) de un sistema para clínicas: agenda por profesional, 
 
 ## Direcciones
 - `/odonto` — demo para consultorio odontológico (odontograma, plan de tratamiento y selector «Ver como profesional / recepción»).
-- `/` — página de presentación para captar clínicas fundadoras.
+- `/` — en el sistema publicado (`VITE_PORTAL=1`, como en `vercel.json`) lleva al ingreso; en desarrollo muestra una página de presentación.
 - `/demo` — el sistema de demostración (datos de ejemplo guardados en el navegador).
 - `/ingresar`, `/registro`, `/recuperar` — inicio de sesión de la app real.
 - `/bienvenida` — alta de la clínica la primera vez que alguien entra.
-- `/app` — la app real, conectada al servidor. Incluye **Equipo** para sumar profesionales e invitar usuarios.
+- `/app` — la app real, conectada al servidor. Incluye **Equipo** para sumar profesionales y crear usuarios con contraseña.
 
 Antes de publicar, completá tu WhatsApp y mail en `src/config.js`. Sin WhatsApp, el formulario le muestra al visitante el texto para copiar.
 Las capturas de la presentación están en `public/` (`demo-hoy.png`, `demo-historia.png`); si cambia el diseño, volvé a sacarlas.
@@ -49,7 +49,7 @@ La app real guarda todo en Supabase (Postgres + inicio de sesión). Cada clínic
 Cada vez que alguien abre o modifica una historia clínica queda registrado en `audit_log` (quién, cuándo y qué), y ese registro no se puede borrar desde la app. Los estudios (panorámicas, radiografías, PDF) se guardan en un espacio privado de archivos: solo los profesionales de esa clínica los pueden abrir.
 
 ### Puesta en marcha (una sola vez)
-El portal se publica en la misma web de la empresa, en **`/portal/`** (por ejemplo `https://cardo-software.vercel.app/portal/`). Vercel lo arma solo en cada publicación.
+El sistema es un **proyecto aparte de la web de la empresa**: tiene su propia dirección (por ejemplo `https://alivia-app.vercel.app`). Es uno solo para todos los clientes: **cada consultorio tiene su propio espacio**, separado de los demás, y lo crea quien lo administra.
 
 1. Creá un proyecto en [supabase.com](https://supabase.com). Elegí la región **São Paulo** (la más cercana a Argentina) y guardá la contraseña de la base.
 2. En **SQL Editor**, ejecutá estos archivos, en este orden (cada uno: pegar todo y *Run*):
@@ -59,13 +59,14 @@ El portal se publica en la misma web de la empresa, en **`/portal/`** (por ejemp
    4. `supabase/importacion.sql`
    5. `supabase/odontologia.sql` (odontograma, plan, estudios, nomenclador, cobertura y token)
 3. En **Edge Functions → Deploy a new function → Via editor**, creá una función llamada **`crear-usuario`** y pegá el contenido de `supabase/functions/crear-usuario/index.ts`. Es la que deja crear usuarios con contraseña desde **Equipo**.
-4. En **Authentication → URL Configuration**:
-   - *Site URL*: `https://TU-DOMINIO/portal/`
-   - *Redirect URLs*: `https://TU-DOMINIO/portal/bienvenida` y `https://TU-DOMINIO/portal/nueva-clave`
-5. En **Authentication → Providers → Email**, poné la contraseña mínima en 8 caracteres. Para mandar mails desde tu dominio (recuperar contraseña), configurá un SMTP propio en **Authentication → Emails**.
-6. En **Vercel → proyecto → Settings → Environment Variables**, cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (están en Supabase, **Project Settings → API**) y volvé a publicar (**Deployments → Redeploy**).
-7. Entrá a `https://TU-DOMINIO/portal/registro`, creá el usuario del administrador del consultorio y la clínica (elegí **Odontología**). Esa dirección no aparece en el portal: la usás vos para dar de alta cada cliente nuevo.
-8. Desde **Equipo**: agregá a los profesionales de la agenda y, para cada persona, tocá **Crear usuario** (mail, rol y contraseña inicial). Se genera un texto con la dirección, el mail y la contraseña para mandarle por WhatsApp. En su primer ingreso, el sistema le pide elegir su propia contraseña. Si alguien se la olvida, **Contraseña** al lado de su nombre le genera una nueva.
+4. En **Vercel → Add New → Project**, importá este mismo repositorio otra vez y en **Root Directory** elegí **`clinica`** (la configuración ya está en `clinica/vercel.json`). En **Environment Variables** cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (Supabase, **Project Settings → API**) y tocá **Deploy**. Ponele un nombre como `alivia-app`.
+5. En Supabase, **Authentication → URL Configuration**:
+   - *Site URL*: la dirección del paso 4, por ejemplo `https://alivia-app.vercel.app`
+   - *Redirect URLs*: `https://alivia-app.vercel.app/bienvenida` y `https://alivia-app.vercel.app/nueva-clave`
+6. En **Authentication → Providers → Email**, dejá la confirmación por mail activada y la contraseña mínima en 8 caracteres. Para mandar mails desde tu dominio, configurá un SMTP propio en **Authentication → Emails**.
+7. En la web de la empresa, poné esa dirección en `web/config.js` (`app: 'https://alivia-app.vercel.app'`) para que aparezca el botón **Ingresar**.
+
+**Cómo arranca cada consultorio:** quien lo administra entra a la dirección del sistema, toca **Creá el espacio de tu consultorio**, confirma su mail y carga el nombre y el tipo (odontología o clínica médica). Desde **Equipo** agrega a los profesionales de la agenda y crea un usuario con contraseña inicial para cada persona; en su primer ingreso, cada una elige su propia contraseña. Si preferís dar de alta vos a cada cliente, cargá `VITE_SIGNUP=0` en Vercel: se oculta ese botón y la dirección `/registro` queda solo para vos.
 
 ### Antes de cargar pacientes reales
 - Pasá el proyecto de Supabase al plan **Pro**: el gratuito se pausa si no se usa y no tiene copias de seguridad diarias.

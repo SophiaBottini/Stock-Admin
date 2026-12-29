@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cardo Software · Sistemas de gestión para clínicas y comercios en Argentina</title>
-  <meta name="claude:search" content="Sitio web de una empresa de software argentina que vende dos sistemas de gestión: uno para clínicas y consultorios y otro para locales de ropa. Tiene portada con capturas, acceso directo a las demos, soluciones, precios por consultorio, preguntas frecuentes y formulario para pedir una demo. Estilo landing SaaS claro con verde menta y azul oscuro." />
+  <meta name="claude:search" content="Sitio web de una empresa de software argentina que vende dos sistemas de gestión: uno para clínicas y consultorios y otro para locales de ropa. Tiene portada con capturas, acceso directo a las demos, soluciones, planes Esencial, Profesional y Premium, preguntas frecuentes y formulario para pedir una demo. Estilo landing SaaS claro con verde menta y azul oscuro." />
   <meta name="description" content="Sistemas de gestión en la nube para clínicas, consultorios y locales de ropa en Argentina. Turnos, historia clínica y recordatorios por WhatsApp; stock, ventas y sucursales. Soporte local." />
   <meta property="og:title" content="Cardo Software · Sistemas de gestión para clínicas y comercios" />
   <meta property="og:description" content="Turnos, historia clínica y recordatorios por WhatsApp para clínicas. Stock, ventas y sucursales para locales de ropa. Hecho en Argentina." />
@@ -33,15 +33,16 @@
         <a href="#soluciones">Soluciones</a>
         <a href="#demos">Probar demo</a>
         <a href="#como-trabajamos">Cómo trabajamos</a>
-        <a href="#precios">Precios</a>
+        <a href="#rubros">Rubros</a>
+        <a href="#precios">Planes</a>
         <a href="#preguntas">Preguntas</a>
-        <a href="/portal/" title="Para consultorios que ya usan Alivia">Ingresar</a>
+        <a data-app-link hidden title="Para consultorios que ya usan Alivia">Ingresar</a>
       </nav>
       <a href="#contacto" class="btn btn-primary btn-sm">Quiero una demo</a>
       <button class="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil"><span></span><span></span></button>
     </div>
     <div class="menu-movil" id="menu-movil" hidden>
-      <a href="#soluciones">Soluciones</a><a href="#demos">Probar demo</a><a href="#como-trabajamos">Cómo trabajamos</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto">Quiero una demo</a>
+      <a href="#soluciones">Soluciones</a><a href="#demos">Probar demo</a><a href="#como-trabajamos">Cómo trabajamos</a><a href="#rubros">Rubros</a><a href="#precios">Planes</a><a href="#preguntas">Preguntas</a><a href="#contacto">Quiero una demo</a>
     </div>
   </header>
 
@@ -204,28 +205,44 @@
     </section>
 
     <!-- ===== Precios ===== -->
+    <!-- ===== Rubros ===== -->
+    <section class="section section-tint" id="rubros">
+      <div class="wrap">
+        <p class="kicker">Rubros</p>
+        <h2>Para qué negocios trabajamos</h2>
+        <p class="sub">Partimos de una misma base en la nube (turnos, usuarios, stock, ventas y reportes) y la adaptamos a cada rubro.</p>
+        <div class="rubros">
+          <article class="rubro"><span class="badge badge-teal">Alivia</span><h3>Consultorios odontológicos</h3><p>Agenda por sillón, odontograma, plan de tratamiento, estudios, nomenclador de obras sociales y recordatorios por WhatsApp.</p></article>
+          <article class="rubro"><span class="badge badge-teal">Alivia</span><h3>Clínicas médicas</h3><p>Agenda por profesional, sala de espera, historia clínica, recetas, laboratorio, obras sociales y facturación.</p></article>
+          <article class="rubro"><span class="badge">A medida</span><h3>Centros de salud y hospitales</h3><p>Sobre Alivia sumamos lo que cada institución necesita: más especialidades, guardia, internación o farmacia.</p></article>
+          <article class="rubro"><span class="badge">A medida</span><h3>Restaurantes y bares</h3><p>Reservas, mesas y comandas, stock de insumos, caja diaria y avisos por WhatsApp a tus clientes.</p></article>
+          <article class="rubro"><span class="badge badge-green">Percha</span><h3>Locales de ropa</h3><p>Stock por talle, color y sucursal, ventas, alertas de reposición y trazabilidad.</p></article>
+          <article class="rubro rubro-otro"><span class="badge">A medida</span><h3>¿Tu rubro es otro?</h3><p>Contanos cómo trabajás y te proponemos un sistema.</p><a href="#contacto" class="link" data-rubro="Otro rubro">Contanos qué necesitás →</a></article>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="precios">
       <div class="wrap">
-        <p class="kicker">Precios</p>
-        <h2>Abono mensual en pesos, sin sorpresas</h2>
-        <p class="sub">Un abono por consultorio, no por profesional. Incluye actualizaciones, copias de seguridad, puesta en marcha y soporte.</p>
+        <p class="kicker">Planes</p>
+        <h2>Un plan para cada consultorio</h2>
+        <p class="sub">Abono mensual, sin permanencia. Te armamos la cotización según el plan y la cantidad de profesionales. Todos incluyen actualizaciones, copias de seguridad diarias y soporte.</p>
         <div class="prices">
           <article class="price">
             <span class="badge badge-teal">Alivia</span>
             <h3>Clínicas y consultorios</h3>
-            <div class="tiers">
-              <div class="tier"><span>Consultorio<small>hasta 2 profesionales</small></span><p class="amount"><strong>$45.000</strong><small>+ IVA / mes</small></p></div>
-              <div class="tier"><span>Clínica<small>de 3 a 6 profesionales</small></span><p class="amount"><strong>$95.000</strong><small>+ IVA / mes</small></p></div>
-              <div class="tier"><span>Centro<small>7 profesionales o más</small></span><p class="amount"><strong>A medida</strong></p></div>
+            <div class="tiers plans">
+              <div class="tier plan"><span>Esencial<small>Agenda por profesional, sala de espera, pacientes, ficha con odontograma y estudios</small></span></div>
+              <div class="tier plan plan-star"><span>Profesional <em>el más elegido</em><small>Todo Esencial + recordatorios por WhatsApp, obras sociales con token, nomenclador y liquidación</small></span></div>
+              <div class="tier plan"><span>Premium<small>Todo Profesional + bot que da turnos por WhatsApp las 24 h, migración de tus datos hecha por nosotros y soporte prioritario</small></span></div>
             </div>
-            <p class="note">Clientes fundadores: 20 % de descuento durante los primeros 3 meses.</p>
             <ul class="feat feat-sm">
-              <li>Recepción y administración sin costo extra</li>
-              <li>Recordatorios por WhatsApp incluidos (cupo mensual)</li>
-              <li>Carga de tus datos y capacitación incluidas</li>
-              <li>Soporte por WhatsApp con personas, no bots</li>
+              <li>Implementación sin costo</li>
+              <li>Un usuario para cada persona; recepción sin costo extra</li>
+              <li>En la nube: desde la compu, la tablet o el celular</li>
+              <li>Soporte de lunes a viernes de 9 a 18, con personas</li>
             </ul>
-            <a href="#contacto" class="btn btn-primary btn-block" data-rubro="Clínica o consultorio">Quiero ser fundador</a>
+            <a href="#contacto" class="btn btn-primary btn-block" data-rubro="Clínica o consultorio">Pedir cotización</a>
           </article>
           <article class="price">
             <span class="badge badge-green">Percha</span>
@@ -257,7 +274,7 @@
         <div class="faq">
           <details><summary>¿Tengo que instalar algo?</summary><p>No. Funciona en el navegador de cualquier computadora, tablet o celular. Solo necesitás internet.</p></details>
           <details><summary>¿Mis datos están seguros?</summary><p>Los datos se guardan en servidores en la nube con copias de seguridad. Cada usuario entra con su mail y contraseña, y ve solo lo que su rol permite. En Alivia, las historias clínicas solo las ven los médicos y cada acceso queda registrado.</p></details>
-          <details><summary>¿Puedo pasar mis datos de otro sistema o de Excel?</summary><p>Sí. Nos pasás tus planillas (pacientes, productos, stock) y las cargamos nosotros durante la puesta en marcha.</p></details>
+          <details><summary>¿Puedo pasar mis datos de otro sistema o de Excel?</summary><p>Sí. El sistema trae un importador de Excel para que cargues tus pacientes y turnos vos mismo, sin costo. Si preferís, lo hacemos nosotros: viene incluido en el plan Premium.</p></details>
           <details><summary>¿Cómo funcionan los recordatorios por WhatsApp?</summary><p>Alivia le manda al paciente un mensaje antes del turno con botones para confirmar o cancelar. Si cancela, el turno se libera solo. También podés mandarlos a mano desde el WhatsApp de la clínica con el mensaje ya armado.</p></details>
           <details><summary>¿Hay permanencia mínima?</summary><p>No. Pagás mes a mes y podés darte de baja cuando quieras. Si te vas, te entregamos tus datos.</p></details>
         </div>
@@ -282,7 +299,10 @@
             <label>Negocio<input name="negocio" required autocomplete="organization" placeholder="Clínica, local o empresa" /></label>
             <label>Rubro
               <select name="rubro">
+                <option>Consultorio odontológico</option>
                 <option>Clínica o consultorio</option>
+                <option>Centro de salud u hospital</option>
+                <option>Restaurante o bar</option>
                 <option>Local de ropa</option>
                 <option>Otro rubro</option>
               </select>

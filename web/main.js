@@ -31,6 +31,7 @@
   }
 
   // Los botones "Pedir demo de…" eligen el rubro en el formulario
+  if (site.app) $$('[data-app-link]').forEach((a) => { a.href = site.app; a.hidden = false; });
   const form = $('#form-contacto');
   $$('[data-rubro]').forEach((a) => a.addEventListener('click', () => { form.rubro.value = a.dataset.rubro; }));
 
