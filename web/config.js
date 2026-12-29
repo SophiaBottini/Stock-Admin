@@ -6,7 +6,8 @@ window.SITE = {
   email: '',
   // Demos públicas (dejalas vacías para ocultar el botón "Probar la demo")
   demos: {
-    alivia: '', // Ej.: 'https://alivia.vercel.app/demo'
+    alivia: 'demo/clinica/',
+    odontologia: 'demo/odontologia/',
     percha: '',
   },
 };

@@ -18,6 +18,7 @@ import './styles.css';
 
 // Build para compartir la demo como página única (VITE_SHARE=1): rutas con # y la demo como inicio.
 const SHARE = import.meta.env.VITE_SHARE === '1';
+const SHARE_START = import.meta.env.VITE_SHARE_START || '/demo';
 const Router = SHARE ? HashRouter : BrowserRouter;
 
 // Las pantallas son las mismas en la demo (datos de ejemplo en el navegador) y en la app real (servidor)
@@ -38,9 +39,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <AuthProvider>
       <Router>
         <Routes>
-          <Route path="/" element={SHARE ? <Navigate to="/demo" replace /> : <Landing />} />
+          <Route path="/" element={SHARE ? <Navigate to={SHARE_START} replace /> : <Landing />} />
           <Route path="/presentacion" element={<Landing />} />
           <Route path="/demo" element={<DemoStoreProvider><Layout /></DemoStoreProvider>}>
+            {screens}
+            <Route path="*" element={<Today />} />
+          </Route>
+          <Route path="/odonto" element={<DemoStoreProvider variant="dental"><Layout /></DemoStoreProvider>}>
             {screens}
             <Route path="*" element={<Today />} />
           </Route>

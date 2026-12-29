@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PRICES } from '../data/seed.js';
+import { serviceById } from '../data/dental.js';
 import { money, useStore } from '../store.jsx';
 import { Stat } from './Today.jsx';
 
@@ -70,9 +71,11 @@ export function Billing() {
   const done = state.appointments.filter((a) => a.status === 'done' || a.status === 'in_progress');
   const rows = done.map((a) => {
     const p = patient(a.patientId);
-    const total = PRICES[a.mode] || PRICES.presencial;
+    const dental = state.clinic.specialty === 'odontologia';
+    const svc = dental ? serviceById(a.service || 'consulta') : null;
+    const total = svc ? svc.price : PRICES[a.mode] || PRICES.presencial;
     const covered = p.insurance === 'Particular' ? 0 : Math.round(total * 0.8);
-    return { a, p, total, covered, copay: total - covered };
+    return { a, p, total, covered, copay: total - covered, label: svc ? svc.name : `${a.mode === 'tele' ? 'Teleconsulta' : 'Consulta'} · ${doctorById(a.doctorId)?.specialty || ''}` };
   });
   const sum = (k) => rows.reduce((s, r) => s + r[k], 0);
   return (
@@ -87,9 +90,9 @@ export function Billing() {
         <table className="table">
           <thead><tr><th>Hora</th><th>Paciente</th><th>Cobertura</th><th>Prestación</th><th className="right">Total</th><th className="right">Obra social</th><th className="right">Paciente</th></tr></thead>
           <tbody>
-            {rows.map(({ a, p, total, covered, copay }) => (
+            {rows.map(({ a, p, total, covered, copay, label }) => (
               <tr key={a.id}>
-                <td>{a.start}</td><td>{p.name}</td><td>{p.insurance}</td><td>{a.mode === 'tele' ? 'Teleconsulta' : 'Consulta'} · {doctorById(a.doctorId)?.specialty || ''}</td>
+                <td>{a.start}</td><td>{p.name}</td><td>{p.insurance}</td><td>{label}</td>
                 <td className="right">{money(total)}</td><td className="right">{money(covered)}</td><td className="right">{money(copay)}</td>
               </tr>
             ))}

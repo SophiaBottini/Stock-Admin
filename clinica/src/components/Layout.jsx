@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import Icon, { Logo } from './Icon.jsx';
 import { useAuth } from '../auth.jsx';
-import { ageOf, nowTime, todayLabel, useStore } from '../store.jsx';
+import { DEMO_ROLES, ageOf, nowTime, todayLabel, useStore } from '../store.jsx';
 import AppointmentModal from './AppointmentModal.jsx';
 
 // show: qué roles ven cada sección ('all', 'clinical', 'admin', 'billing')
@@ -12,8 +12,8 @@ const NAV = [
     { to: '/turnos', icon: 'calendar', label: 'Turnos' },
     { to: '/pacientes', icon: 'record', label: 'Pacientes' },
     { to: '/recordatorios', icon: 'chat', label: 'Recordatorios' },
-    { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs', show: 'clinical' },
-    { to: '/farmacia', icon: 'pill', label: 'Farmacia', show: 'clinical' },
+    { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs', show: 'clinical', medicalOnly: true },
+    { to: '/farmacia', icon: 'pill', label: 'Farmacia', show: 'clinical', medicalOnly: true },
   ] },
   { section: 'Administración', items: [
     { to: '/facturacion', icon: 'receipt', label: 'Facturación', show: 'billing' },
@@ -71,7 +71,8 @@ function Search() {
 }
 
 export default function Layout() {
-  const { state, me, base, mode, can, error, clearError } = useStore();
+  const { state, me, base, mode, can, error, clearError, role, setRole } = useStore();
+  const dental = state.clinic.specialty === 'odontologia';
   const auth = useAuth();
   const [newAppt, setNewAppt] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -88,7 +89,7 @@ export default function Layout() {
         </button>
 
         {NAV.map((s) => {
-          const items = s.items.filter((i) => !i.show || can[i.show]);
+          const items = s.items.filter((i) => (!i.show || can[i.show]) && !(dental && i.medicalOnly));
           if (!items.length) return null;
           return (
           <nav key={s.section}>
@@ -123,6 +124,11 @@ export default function Layout() {
           <Search />
           <div className="topbar-right">
             <span className="date"><Icon name="calendar" size={15} /> <strong>{todayLabel()}</strong> · {nowTime()}</span>
+            {mode === 'demo' && setRole && (
+              <div className="role-switch"><span>Ver como</span>
+                <div className="seg">{Object.entries(DEMO_ROLES).map(([k, r]) => <button key={k} className={role === k ? 'active' : ''} onClick={() => setRole(k)}>{r.label}</button>)}</div>
+              </div>
+            )}
             {mode === 'demo' && <span className="demo-badge" title="Datos de ejemplo">Demo</span>}
             <button className="btn btn-primary" onClick={() => setNewAppt(true)}><Icon name="calendar" size={15} /> <span>Nuevo turno</span></button>
           </div>

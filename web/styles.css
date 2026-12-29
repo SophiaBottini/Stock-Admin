@@ -222,3 +222,4 @@ h1, h2, h3 { color: var(--ink); line-height: 1.15; margin: 0; letter-spacing: -.
   html { scroll-behavior: auto; }
   .float-card { animation: none; }
 }
+.product-note { margin: 12px 0 0; font-size: 14px; } .product-note a { font-weight: 600; }

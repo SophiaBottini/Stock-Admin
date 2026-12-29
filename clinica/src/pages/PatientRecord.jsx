@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import Modal from '../components/Modal.jsx';
 import { Avatar } from '../components/Layout.jsx';
+import { Odontogram, TreatmentPlan } from '../components/Odontogram.jsx';
 import { ageOf, fmtDate, initials, nowTime, toMin, uid, useStore } from '../store.jsx';
 
 function Vital({ icon, label, value, unit, status, tone }) {
@@ -177,7 +178,8 @@ function ClinicalModal({ patient, onClose }) {
 
 export default function PatientRecord() {
   const { id } = useParams();
-  const { state, base, can, doctorById, loadRecord } = useStore();
+  const { state, base, mode, can, doctorById, loadRecord } = useStore();
+  const dental = state.clinic.specialty === 'odontologia';
   const [rx, setRx] = useState(false);
   const [edit, setEdit] = useState(false);
   const p = state.patients.find((x) => x.id === id);
@@ -200,12 +202,12 @@ export default function PatientRecord() {
     <>
       <div className="page-head">
         <div>
-          <h1>Historia clínica</h1>
+          <h1>{dental ? 'Ficha odontológica' : 'Historia clínica'}</h1>
           <p className="muted">{today ? `Turno de hoy ${today.start}${doctor?.room ? ` · ${doctor.room}` : ''} · ${today.reason}` : 'Sin turno hoy'}{today?.status === 'in_progress' && ` · en consulta desde ${today.checkIn}`}</p>
         </div>
         <div className="row">
-          <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" size={15} /> Datos clínicos</button>
-          {base === '/demo' && <Link className="btn" to={`${base}/turnos`}><Icon name="history" size={15} /> Consultas anteriores</Link>}
+          <button className="btn" onClick={() => setEdit(true)}><Icon name="edit" size={15} /> {dental ? 'Antecedentes' : 'Datos clínicos'}</button>
+          {mode === 'demo' && !dental && <Link className="btn" to={`${base}/turnos`}><Icon name="history" size={15} /> Consultas anteriores</Link>}
           <button className="btn btn-dark" onClick={() => setRx(true)} disabled={!state.doctors.length}><Icon name="pill" size={15} /> Escribir receta</button>
         </div>
       </div>
@@ -222,8 +224,8 @@ export default function PatientRecord() {
               {p.blood && <span className="chip">{p.blood}</span>}
             </div>
             <dl className="facts">
-              <dt>Diagnósticos</dt>
-              <dd>{p.conditions.length ? p.conditions.map((c) => <div key={c.code}>{c.name} · {c.code}</div>) : <span className="muted">Sin registrar</span>}</dd>
+              <dt>{dental ? 'Antecedentes' : 'Diagnósticos'}</dt>
+              <dd>{p.conditions.length ? p.conditions.map((c) => <div key={c.name}>{c.name}{c.code ? ` · ${c.code}` : ''}</div>) : <span className="muted">Sin registrar</span>}</dd>
               <dt>Última visita</dt><dd>{p.lastVisit ? fmtDate(p.lastVisit) : '—'}</dd>
               <dt>Teléfono</dt><dd>{p.phone || '—'}</dd>
             </dl>
@@ -245,7 +247,9 @@ export default function PatientRecord() {
         </aside>
 
         <div className="record-main">
-          {p.vitals ? (
+          {dental && <Odontogram patient={p} />}
+          {dental && <TreatmentPlan patient={p} />}
+          {dental ? null : p.vitals ? (
             <div className="vitals">
               <Vital icon="heart" label="Presión" value={p.vitals.bp} unit="mmHg" status={bpHigh ? 'Levemente alta' : 'Normal'} tone={bpHigh ? 'amber' : 'green'} />
               <Vital icon="pulse" label="Frec. cardíaca" value={p.vitals.hr} unit="lpm" status="Normal" tone="green" />
@@ -257,7 +261,7 @@ export default function PatientRecord() {
             <div className="card pad muted">Todavía no se cargaron signos vitales. <button className="link" onClick={() => setEdit(true)}>Cargarlos</button></div>
           )}
 
-          {(p.hba1c.length > 1 || p.labs.length > 0) && (
+          {!dental && (p.hba1c.length > 1 || p.labs.length > 0) && (
             <div className="two-col">
               {p.hba1c.length > 1 && (
                 <section className="card">
@@ -314,7 +318,7 @@ function PatientCard({ p }) {
   const visits = state.appointments.filter((a) => a.patientId === p.id).sort((x, y) => toMin(x.start) - toMin(y.start));
   return (
     <>
-      <div className="page-head"><div><h1>{p.name}</h1><p className="muted">Datos administrativos · la historia clínica solo la ven los médicos</p></div></div>
+      <div className="page-head"><div><h1>{p.name}</h1><p className="muted">Datos administrativos · la historia clínica solo la ven los profesionales</p></div></div>
       <section className="card card-pad patient-card">
         <dl className="facts">
           <dt>Historia clínica</dt><dd className="mono">{p.mrn || '…'}</dd>

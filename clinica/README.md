@@ -5,6 +5,7 @@ Demo funcional (frontend) de un sistema para clínicas: agenda por profesional, 
 > "Alivia" es un nombre provisorio. Cambiarlo en `index.html`, `src/components/Layout.jsx` y el logo en `src/components/Icon.jsx`.
 
 ## Direcciones
+- `/odonto` — demo para consultorio odontológico (odontograma, plan de tratamiento y selector «Ver como profesional / recepción»).
 - `/` — página de presentación para captar clínicas fundadoras.
 - `/demo` — el sistema de demostración (datos de ejemplo guardados en el navegador).
 - `/ingresar`, `/registro`, `/recuperar` — inicio de sesión de la app real.

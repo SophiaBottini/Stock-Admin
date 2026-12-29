@@ -1,7 +1,21 @@
-import { createContext, useContext, useEffect, useReducer } from 'react';
+import { createContext, useContext, useEffect, useReducer, useState } from 'react';
 import { APPOINTMENTS, CLINIC, CURRENT_DOCTOR_ID, DOCTORS, LAB_ORDERS, NOTES, PATIENTS, PRESCRIPTIONS, UPCOMING } from './data/seed.js';
+import {
+  DENTAL_APPOINTMENTS, DENTAL_CLINIC, DENTAL_CURRENT_DOCTOR_ID, DENTAL_DOCTORS, DENTAL_LABS, DENTAL_NOTES,
+  DENTAL_PATIENTS, DENTAL_PRESCRIPTIONS, DENTAL_UPCOMING,
+} from './data/dental.js';
 
-const KEY = 'alivia-demo-v3';
+// Demos: clínica médica (/demo) y consultorio odontológico (/odonto)
+const VARIANTS = {
+  medical: {
+    key: 'alivia-demo-v3', base: '/demo', doctorId: CURRENT_DOCTOR_ID,
+    data: { clinic: CLINIC, doctors: DOCTORS, patients: PATIENTS, appointments: APPOINTMENTS, upcoming: UPCOMING, notes: NOTES, prescriptions: PRESCRIPTIONS, labs: LAB_ORDERS },
+  },
+  dental: {
+    key: 'alivia-odonto-v1', base: '/odonto', doctorId: DENTAL_CURRENT_DOCTOR_ID,
+    data: { clinic: DENTAL_CLINIC, doctors: DENTAL_DOCTORS, patients: DENTAL_PATIENTS, appointments: DENTAL_APPOINTMENTS, upcoming: DENTAL_UPCOMING, notes: DENTAL_NOTES, prescriptions: DENTAL_PRESCRIPTIONS, labs: DENTAL_LABS },
+  },
+};
 
 // ---------- Reloj ----------
 // La demo usa un reloj fijo (la agenda de ejemplo está armada alrededor de las 10:24).
@@ -96,6 +110,50 @@ export function reducer(state, action) {
       return { ...state, prescriptions: [action.rx, ...state.prescriptions] };
     case 'SET_RX_STATUS':
       return { ...state, prescriptions: state.prescriptions.map((r) => (r.id === action.id ? { ...r, status: action.status } : r)) };
+    // Odontograma: cambia una cara o el estado de toda la pieza
+    case 'SET_TOOTH':
+      return {
+        ...state,
+        patients: state.patients.map((p) => {
+          if (p.id !== action.patientId) return p;
+          const teeth = { ...(p.teeth || {}) };
+          const t = { faces: {}, ...(teeth[action.tooth] || {}) };
+          if (action.face) {
+            const faces = { ...t.faces };
+            if (action.value) faces[action.face] = action.value; else delete faces[action.face];
+            teeth[action.tooth] = { ...t, faces };
+          } else if (action.clear) {
+            delete teeth[action.tooth];
+          } else {
+            teeth[action.tooth] = { ...t, state: action.value || undefined };
+          }
+          return { ...p, teeth };
+        }),
+      };
+    case 'ADD_TREATMENT':
+      return { ...state, patients: state.patients.map((p) => (p.id === action.patientId ? { ...p, plan: [...(p.plan || []), action.item] } : p)) };
+    case 'REMOVE_TREATMENT':
+      return { ...state, patients: state.patients.map((p) => (p.id === action.patientId ? { ...p, plan: (p.plan || []).filter((i) => i.id !== action.id) } : p)) };
+    case 'SET_TREATMENT': {
+      // Al marcar como realizado, el odontograma pasa de "a realizar" (rojo) a "realizado" (azul)
+      const DONE = { obturacion: ['restauracion'], sellante: ['sellante'], conducto: [null, 'endodoncia'], extraccion: [null, 'ausente'], corona: [null, 'corona'], implante: [null, 'implante'] };
+      return {
+        ...state,
+        patients: state.patients.map((p) => {
+          if (p.id !== action.patientId) return p;
+          const item = (p.plan || []).find((i) => i.id === action.id);
+          const plan = (p.plan || []).map((i) => (i.id === action.id ? { ...i, status: action.status } : i));
+          if (!item || action.status !== 'realizado' || !item.tooth || !DONE[item.service]) return { ...p, plan };
+          const [faceValue, toothState] = DONE[item.service];
+          const teeth = { ...(p.teeth || {}) };
+          const t = { faces: {}, ...(teeth[item.tooth] || {}) };
+          const faces = { ...t.faces };
+          if (faceValue) (item.faces || []).forEach((f) => { faces[f] = faceValue; });
+          teeth[item.tooth] = { ...t, faces, ...(toothState ? { state: toothState } : {}) };
+          return { ...p, plan, teeth };
+        }),
+      };
+    }
     case 'REVIEW_LAB':
       return { ...state, labs: state.labs.map((l) => (l.id === action.id ? { ...l, status: 'Revisado' } : l)) };
     default:
@@ -108,19 +166,23 @@ export function reducer(state, action) {
 export const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
 
-const demoInitial = () => ({
-  clinic: CLINIC,
-  doctors: DOCTORS,
-  patients: PATIENTS.map((p) => ({ ...p, clinicalLoaded: true })),
-  appointments: APPOINTMENTS,
-  upcoming: UPCOMING.map((a) => ({ ...a, day: addDays(todayISO(), 1) })),
-  notes: NOTES,
-  prescriptions: PRESCRIPTIONS,
-  labs: LAB_ORDERS,
+const demoInitial = ({ data: d }) => ({
+  ...d,
+  patients: d.patients.map((p) => ({ ...p, clinicalLoaded: true })),
+  upcoming: d.upcoming.map((a) => ({ ...a, day: addDays(todayISO(), 1) })),
 });
 
-export function DemoStoreProvider({ children }) {
+// Roles que se pueden probar en la demo, para mostrar qué ve cada uno
+export const DEMO_ROLES = {
+  profesional: { label: 'Profesional', can: { clinical: true, admin: false, billing: true } },
+  recepcion: { label: 'Recepción', can: { clinical: false, admin: false, billing: true } },
+};
+
+export function DemoStoreProvider({ children, variant = 'medical' }) {
   useRealClock(false); // la demo siempre usa el reloj fijo
+  const v = VARIANTS[variant];
+  const KEY = v.key;
+  const [role, setRole] = useState(() => { try { return sessionStorage.getItem(`${KEY}-role`) || 'profesional'; } catch { return 'profesional'; } });
   const [state, dispatch] = useReducer(reducer, null, () => {
     try {
       const saved = localStorage.getItem(KEY);
@@ -129,18 +191,21 @@ export function DemoStoreProvider({ children }) {
         if (st.upcomingFor === todayISO()) return st;
       }
     } catch { /* sin almacenamiento disponible */ }
-    return { ...demoInitial(), upcomingFor: todayISO() };
+    return { ...demoInitial(v), upcomingFor: todayISO() };
   });
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignorar */ }
-  }, [state]);
-  const myDoctor = state.doctors.find((d) => d.id === CURRENT_DOCTOR_ID);
+  }, [state, KEY]);
+  useEffect(() => { try { sessionStorage.setItem(`${KEY}-role`, role); } catch { /* ignorar */ } }, [role, KEY]);
+  const myDoctor = state.doctors.find((d) => d.id === v.doctorId);
   const value = {
-    state, dispatch, mode: 'demo', base: '/demo',
-    me: { name: myDoctor.name, initials: myDoctor.initials, subtitle: myDoctor.specialty },
+    state, dispatch, mode: 'demo', base: v.base,
+    me: role === 'recepcion' ? { name: 'Paula Giménez', initials: 'PG', subtitle: 'Recepción' } : { name: myDoctor.name, initials: myDoctor.initials, subtitle: myDoctor.specialty },
     myDoctor,
     doctorById: (id) => state.doctors.find((d) => d.id === id),
-    can: { clinical: true, admin: false, billing: true },
+    can: DEMO_ROLES[role].can,
+    role, setRole,
+    reset: () => { try { localStorage.removeItem(KEY); } catch { /* ignorar */ } dispatch({ type: 'LOAD', data: { ...demoInitial(v), upcomingFor: todayISO() } }); },
     loadRecord: async () => {},
     loadDay: async () => {},
   };

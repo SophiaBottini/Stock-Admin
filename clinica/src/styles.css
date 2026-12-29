@@ -443,3 +443,56 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .row-off td:last-child { opacity: 1; }
 a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 @media (max-width: 900px) { .stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Odontología ---------- */
+:root { --odo-red: #e0564a; --odo-blue: #2f74d0; --odo-green: #3aae80; }
+.odo .card-head { flex-wrap: wrap; gap: 8px 12px; }
+.odo-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.odo-tool { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.odo-tool small { color: var(--muted); }
+.odo-tool.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+.odo-sep { width: 1px; background: var(--line); margin: 4px 2px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.glyph { width: 14px; height: 14px; display: inline-block; position: relative; }
+.glyph-extraccion::before, .glyph-extraccion::after, .glyph-ausente::before, .glyph-ausente::after { content: ''; position: absolute; left: 6px; top: -1px; width: 2px; height: 16px; background: var(--odo-red); transform: rotate(45deg); }
+.glyph-extraccion::after, .glyph-ausente::after { transform: rotate(-45deg); }
+.glyph-ausente::before, .glyph-ausente::after { background: var(--odo-blue); }
+.glyph-corona { border: 2px solid var(--odo-blue); border-radius: 50%; }
+.glyph-endodoncia::before { content: ''; position: absolute; left: 6px; top: -1px; width: 2px; height: 16px; background: var(--odo-blue); }
+.glyph-implante::before { content: 'IMP'; position: absolute; inset: 0; font-size: 7px; font-weight: 700; color: var(--odo-blue); display: grid; place-items: center; }
+.odo-chart { overflow-x: auto; padding: 4px 0 6px; }
+.odo-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); min-width: 660px; padding: 0 4px 4px; }
+.odo-row { display: flex; justify-content: center; align-items: center; min-width: 660px; }
+.odo-half { display: flex; gap: 1px; }
+.odo-mid { width: 2px; align-self: stretch; background: var(--line); margin: 0 8px; }
+.odo-arch { height: 1px; background: var(--line); margin: 6px 0; min-width: 660px; }
+.tooth { display: flex; flex-direction: column; align-items: center; }
+.tooth-num { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 16px; }
+.tooth svg { display: block; overflow: visible; }
+.face { fill: #fff; stroke: #9fb0bf; stroke-width: .8; cursor: pointer; transition: fill .12s; }
+.face:hover { fill: #e9f4f8; }
+.face-caries { fill: var(--odo-red); }
+.face-caries:hover { fill: #c94336; }
+.face-restauracion { fill: var(--odo-blue); }
+.face-restauracion:hover { fill: #2560b3; }
+.face-sellante { fill: var(--odo-green); }
+.face-gone { fill: #f3f6f8; }
+.mark-blue, .mark-red { fill: none; stroke-width: 2.6; stroke-linecap: round; pointer-events: none; }
+.mark-blue { stroke: var(--odo-blue); }
+.mark-red { stroke: var(--odo-red); }
+.mark-text { font-size: 10px; font-weight: 700; fill: var(--odo-blue); pointer-events: none; }
+.odo-help { margin: 8px 0 0; }
+.plan .card-head { flex-wrap: wrap; gap: 8px; }
+.chip-btn { border: 0; cursor: pointer; font: inherit; font-size: 12px; }
+.row-done td { color: var(--muted); }
+.plan-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 14px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.plan-add label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+.plan-add input, .plan-add select { height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); font: inherit; font-size: 14px; background: #fff; min-width: 0; }
+.plan-add input { width: 90px; }
+.plan-faces { display: flex; gap: 4px; }
+.face-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.face-btn.on { background: var(--odo-red); border-color: var(--odo-red); color: #fff; }
+.role-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.role-switch .seg button { height: 30px; }
+@media (max-width: 700px) { .role-switch > span { display: none; } }
+.table-scroll { overflow-x: auto; }

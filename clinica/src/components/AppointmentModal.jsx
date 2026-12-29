@@ -78,7 +78,7 @@ export default function AppointmentModal({ onClose, preset = {} }) {
             <select value={f.duration} onChange={set('duration')}>{[15, 20, 30, 40, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select>
           </label>
         </div>
-        <label>Motivo<input value={f.reason} onChange={set('reason')} placeholder="Ej.: control, fiebre, vacunación" /></label>
+        <label>Motivo<input value={f.reason} onChange={set('reason')} placeholder={state.clinic.specialty === 'odontologia' ? 'Ej.: limpieza, arreglo, control' : 'Ej.: control, fiebre, vacunación'} /></label>
         {f.day !== today && <p className="muted small">Le llega un recordatorio por WhatsApp antes del turno (ver Recordatorios).</p>}
         {error && <p className="error">{error}</p>}
       </form>

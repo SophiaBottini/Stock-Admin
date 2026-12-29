@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manual de usuario · Alivia para consultorios odontológicos</title>
+  <meta name="claude:search" content="Manual de usuario en español de Alivia, un sistema de gestión para consultorios odontológicos: cómo entrar, qué ve el profesional y qué ve la recepción, agenda del día, turnos, ficha del paciente con odontograma, plan de tratamiento, recordatorios por WhatsApp y facturación. Documento claro con capturas de pantalla, listo para imprimir o guardar como PDF." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; --ink: #12233b; --text: #2b3a50; --muted: #64748b; --line: #e3e9ef; --tint: #f3f7f9; --teal: #1f7f9a; --teal-bg: #e4f3f7; --red: #d6463a; --blue: #2f74d0; --mint: #3ddba6; }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-padding-top: 72px; scroll-behavior: smooth; }
+    body { margin: 0; font: 16.5px/1.65 Manrope, system-ui, sans-serif; color: var(--text); background: #fff; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+    a { color: var(--teal); }
+    h1, h2, h3 { color: var(--ink); line-height: 1.15; letter-spacing: -.01em; margin: 0; }
+    .wrap { width: min(860px, 100% - 32px); margin-inline: auto; }
+    header.cover { background: var(--ink); color: #c9d4e3; padding: 56px 0 48px; }
+    .cover .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 17px; margin-bottom: 36px; }
+    .cover .brand em { font-style: normal; font-weight: 500; color: #9fb0c6; }
+    .cover h1 { color: #fff; font-size: clamp(32px, 5vw, 46px); font-weight: 800; }
+    .cover p { font-size: 18px; max-width: 640px; margin: 14px 0 0; }
+    .cover .meta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .cover .meta span { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 99px; padding: 6px 12px; font-size: 14px; color: #fff; }
+    .cover .btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; height: 46px; padding: 0 20px; border-radius: 12px; background: var(--mint); color: var(--ink); font-weight: 800; text-decoration: none; }
+    nav.toc { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; white-space: nowrap; }
+    .toc a { flex: none; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+    .toc a:hover { background: var(--tint); }
+    main section { padding: 44px 0 8px; border-bottom: 1px solid var(--line); }
+    main section:last-of-type { border-bottom: 0; }
+    h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; margin-bottom: 12px; }
+    h3 { font-size: 19px; margin: 26px 0 8px; }
+    .lead { font-size: 18px; color: var(--muted); margin: 0 0 18px; }
+    ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 16px 0; }
+    ol.steps li { counter-increment: s; position: relative; padding: 2px 0 12px 44px; }
+    ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 9px; background: var(--teal-bg); color: var(--teal); font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+    figure { margin: 18px 0 22px; }
+    figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 40px -26px rgba(18, 35, 59, .45); }
+    figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .role { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; background: var(--tint); }
+    .role h3 { margin: 0 0 8px; }
+    .role ul { margin: 0; padding-left: 18px; }
+    .role li { margin: 4px 0; }
+    .yes { color: #0b7b53; font-weight: 700; }
+    .no { color: var(--red); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+    .note { background: var(--teal-bg); border-radius: 12px; padding: 14px 16px; margin: 16px 0; color: #134f60; }
+    .warn { background: #fdf3e1; color: #7a4f0e; }
+    kbd { font: 600 13px/1 Manrope, sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; background: #fff; }
+    footer { background: var(--tint); padding: 32px 0 40px; margin-top: 40px; font-size: 14px; color: var(--muted); }
+    @media (max-width: 640px) { .roles { grid-template-columns: minmax(0, 1fr); } table { font-size: 13.5px; } }
+    @media print {
+      nav.toc, .cover .btn { display: none; }
+      header.cover { background: #fff; color: var(--text); padding: 0 0 20px; border-bottom: 2px solid var(--ink); }
+      .cover h1, .cover .brand { color: var(--ink); }
+      .cover .meta span { color: var(--ink); border-color: var(--line); }
+      section { break-inside: avoid-page; }
+      figure { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="wrap">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3ddba6"/><path d="M9 16.5 14 21l9-10" fill="none" stroke="#12233b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Cardo<em> Software</em></span>
+      </div>
+      <h1>Manual de usuario de Alivia para consultorios odontológicos</h1>
+      <p>Cómo usar la agenda, la ficha con odontograma, el plan de tratamiento y los recordatorios por WhatsApp. Pensado para profesionales y para recepción.</p>
+      <div class="meta"><span>Versión de demostración</span><span>Tiempo de lectura: 10 minutos</span></div>
+      <a class="btn" href="../demo/odontologia/" target="_blank" rel="noopener">Abrir la demo →</a>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Secciones">
+    <div class="wrap">
+      <a href="#entrar">1. Entrar</a><a href="#roles">2. Quién ve qué</a><a href="#hoy">3. El día</a><a href="#turnos">4. Turnos</a><a href="#ficha">5. Ficha</a><a href="#odontograma">6. Odontograma</a><a href="#plan">7. Plan</a><a href="#evolucion">8. Evolución y recetas</a><a href="#whatsapp">9. WhatsApp</a><a href="#facturacion">10. Facturación</a><a href="#preguntas">Preguntas</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="entrar">
+      <h2>1. Cómo entrar</h2>
+      <p class="lead">Alivia funciona en el navegador. No hay que instalar nada: anda en la computadora de recepción, en la del consultorio, en una tablet o en el celular.</p>
+      <ol class="steps">
+        <li>Abrí el link de la demo que te pasamos (o el botón <strong>Abrir la demo</strong> de arriba).</li>
+        <li>Entrás directo a la pantalla <strong>Hoy</strong> del <em>Consultorio Odontológico Belgrano</em>, un consultorio de ejemplo con dos profesionales.</li>
+        <li>Arriba a la derecha está el selector <strong>Ver como: Profesional / Recepción</strong>, para ver el sistema con los ojos de cada uno.</li>
+      </ol>
+      <div class="note warn"><strong>Es una demo:</strong> los pacientes y turnos son inventados, la hora está fija en las 10:24 para que siempre se vea un día en curso, y lo que cambies se guarda solo en tu navegador. Podés tocar todo sin miedo.</div>
+    </section>
+
+    <section id="roles">
+      <h2>2. Quién ve qué: profesional y recepción</h2>
+      <p class="lead">Los dos trabajan sobre la <strong>misma agenda</strong>, al mismo tiempo. Lo que cambia es cuánto ve cada uno del paciente.</p>
+      <div class="roles">
+        <div class="role">
+          <h3>Profesional (odontólogo/a)</h3>
+          <ul>
+            <li><span class="yes">Ve</span> la agenda de todos y la sala de espera.</li>
+            <li><span class="yes">Ve y edita</span> la ficha completa: odontograma, plan de tratamiento, evolución, alergias y recetas.</li>
+            <li>Llama al siguiente paciente desde su sillón.</li>
+          </ul>
+        </div>
+        <div class="role">
+          <h3>Recepción</h3>
+          <ul>
+            <li><span class="yes">Ve</span> la agenda de todos, da turnos y registra llegadas.</li>
+            <li><span class="yes">Ve</span> datos de contacto, cobertura y turnos del paciente.</li>
+            <li><span class="no">No ve</span> el odontograma, la evolución ni las recetas: son datos de salud.</li>
+            <li>Manda recordatorios por WhatsApp y ve la facturación.</li>
+          </ul>
+        </div>
+      </div>
+      <figure><img src="img/5-vista-recepcion.jpg" alt="Vista de recepción de una paciente: solo historia clínica, edad, cobertura, teléfono y turnos, sin odontograma" loading="lazy" /><figcaption>Así ve recepción a una paciente: datos administrativos y turnos, sin información clínica.</figcaption></figure>
+      <p>En el sistema real cada persona entra con su mail y contraseña, y el dueño del consultorio elige el rol de cada uno. Además, queda registrado quién abrió cada ficha y cuándo.</p>
+    </section>
+
+    <section id="hoy">
+      <h2>3. La pantalla «Hoy»</h2>
+      <p class="lead">Es la pantalla principal del día. Tiene tres partes.</p>
+      <figure><img src="img/1-agenda-del-dia.jpg" alt="Pantalla Hoy: resumen del día, agenda por profesional con línea de la hora actual y sala de espera con números de turno" loading="lazy" /><figcaption>Arriba los números del día, a la izquierda la agenda de cada profesional y a la derecha la sala de espera.</figcaption></figure>
+      <h3>Números del día</h3>
+      <p>Cuántos turnos hay, cuántos ya se atendieron, cuántos esperan, el tiempo de espera promedio y los ausentes.</p>
+      <h3>Agenda</h3>
+      <p>Una columna por profesional. La línea roja marca la hora actual. Cada turno muestra paciente, horario, motivo y estado (reservado, en espera, en consulta, atendido o ausente). Tocando un turno se abre la ficha del paciente.</p>
+      <h3>Sala de espera</h3>
+      <ol class="steps">
+        <li>Cuando llega un paciente, recepción toca <strong>Registrar llegada</strong> (o <strong>Llegó</strong> en el turno). El paciente recibe un número, por ejemplo <strong>A-008</strong>.</li>
+        <li>El paciente aparece en la sala de espera, ordenado por llegada, con los minutos que lleva esperando.</li>
+        <li>El profesional toca <strong>Finalizar y llamar al siguiente</strong>: el turno actual pasa a «atendido» y entra el próximo.</li>
+      </ol>
+      <p>Cada profesional tiene su propia letra (A, B…), así no se mezclan los números de dos sillones.</p>
+    </section>
+
+    <section id="turnos">
+      <h2>4. Dar un turno</h2>
+      <ol class="steps">
+        <li>Tocá <strong>Nuevo turno</strong>, arriba a la derecha (está en todas las pantallas).</li>
+        <li>Elegí el paciente. Si es nuevo, lo das de alta ahí mismo con nombre, fecha de nacimiento, cobertura y celular.</li>
+        <li>Elegí profesional, día, hora, duración y motivo (por ejemplo: limpieza, arreglo, control).</li>
+        <li>Tocá <strong>Guardar turno</strong>. Si el horario se superpone con otro turno del mismo profesional, el sistema avisa y no lo deja guardar.</li>
+      </ol>
+      <figure><img src="img/9-nuevo-turno.jpg" alt="Formulario de nuevo turno con paciente, profesional, modalidad, día, hora, duración y motivo" loading="lazy" /><figcaption>El formulario de nuevo turno.</figcaption></figure>
+      <p>En <strong>Turnos</strong> está la lista completa del día con filtros por profesional y estado.</p>
+    </section>
+
+    <section id="ficha">
+      <h2>5. Entrar a la ficha de un paciente</h2>
+      <p class="lead">Hay tres caminos, el que te quede más cómodo:</p>
+      <ol class="steps">
+        <li><strong>Desde la agenda o la sala de espera:</strong> tocá el nombre del paciente.</li>
+        <li><strong>Desde Pacientes</strong>, en el menú de la izquierda: tocá la fila del paciente.</li>
+        <li><strong>Con el buscador</strong> de arriba: escribí nombre, número de historia clínica o teléfono. Atajo: <kbd>Ctrl</kbd> + <kbd>K</kbd>.</li>
+      </ol>
+      <figure><img src="img/2-pacientes.jpg" alt="Lista de pacientes con historia clínica, edad, cobertura y teléfono" loading="lazy" /><figcaption>La lista de pacientes.</figcaption></figure>
+      <p>La ficha muestra a la izquierda los datos del paciente: edad, número de historia clínica, cobertura, antecedentes, teléfono y, bien visible en rojo, las <strong>alergias</strong>. Debajo, la medicación actual. Con el botón <strong>Antecedentes</strong> se editan.</p>
+    </section>
+
+    <section id="odontograma">
+      <h2>6. El odontograma</h2>
+      <p class="lead">Está arriba de todo en la ficha. Tiene las 32 piezas permanentes y, con un botón, las 20 temporarias para chicos.</p>
+      <figure><img src="img/3-ficha-odontograma.jpg" alt="Ficha odontológica con odontograma: piezas con caras en rojo para caries y en azul para restauraciones, una corona marcada con círculo y una extracción indicada con cruz roja" loading="lazy" /><figcaption>Ficha de una paciente: caries en 26 y 46 (rojo), restauraciones (azul), corona en 36, conducto en 17 y extracción indicada en 48.</figcaption></figure>
+      <h3>Cómo se marca</h3>
+      <ol class="steps">
+        <li>Elegí una herramienta de la barra (por ejemplo <strong>Caries</strong>).</li>
+        <li>Tocá la cara de la pieza. Cada pieza tiene 5 caras: el cuadrado del centro es la oclusal (o incisal) y los cuatro bordes son vestibular, lingual o palatina, mesial y distal.</li>
+        <li>Para corregir, tocá de nuevo con la misma herramienta, o usá <strong>Borrar</strong>.</li>
+      </ol>
+      <p>Si apoyás el mouse sobre una cara, aparece el nombre de la pieza y de la cara (por ejemplo: «Pieza 26 · Mesial»).</p>
+      <h3>Referencias</h3>
+      <table>
+        <thead><tr><th>Herramienta</th><th>Cómo se ve</th><th>Se marca en</th></tr></thead>
+        <tbody>
+          <tr><td>Caries (a tratar)</td><td><span class="sw" style="background:var(--red)"></span>Cara en rojo</td><td>Una cara</td></tr>
+          <tr><td>Restauración existente</td><td><span class="sw" style="background:var(--blue)"></span>Cara en azul</td><td>Una cara</td></tr>
+          <tr><td>Sellante</td><td><span class="sw" style="background:#3aae80"></span>Cara en verde</td><td>Una cara</td></tr>
+          <tr><td>Extracción indicada</td><td>Cruz roja sobre la pieza</td><td>Toda la pieza</td></tr>
+          <tr><td>Ausente</td><td>Cruz azul sobre la pieza</td><td>Toda la pieza</td></tr>
+          <tr><td>Corona</td><td>Círculo azul</td><td>Toda la pieza</td></tr>
+          <tr><td>Conducto realizado</td><td>Línea azul vertical</td><td>Toda la pieza</td></tr>
+          <tr><td>Implante</td><td>«IMP» en azul</td><td>Toda la pieza</td></tr>
+        </tbody>
+      </table>
+      <p>Se usa la convención habitual: <strong>rojo es lo que hay que hacer</strong> y <strong>azul es lo que ya está hecho</strong>. Las piezas se numeran con el sistema internacional FDI (11 a 48, y 51 a 85 en temporarios). Arriba del odontograma hay un resumen, por ejemplo «2 piezas con caries · 1 extracción indicada».</p>
+    </section>
+
+    <section id="plan">
+      <h2>7. Plan de tratamiento y presupuesto</h2>
+      <p class="lead">Debajo del odontograma está el plan: qué hay que hacer, en qué pieza y cuánto cuesta.</p>
+      <figure><img src="img/4-plan-de-tratamiento.jpg" alt="Plan de tratamiento con pieza, prestación, caras, precio y estado pendiente o realizado, y totales pendiente y realizado" loading="lazy" /><figcaption>El plan muestra el total pendiente (el presupuesto) y lo ya realizado.</figcaption></figure>
+      <ol class="steps">
+        <li>Escribí la pieza (por ejemplo 46), elegí la prestación y, si corresponde, las caras (V, L, M, D, O).</li>
+        <li>Tocá <strong>Agregar</strong>. Si es un arreglo, las caras se marcan solas en rojo en el odontograma; si es una extracción, la pieza se marca con la cruz roja.</li>
+        <li>Cuando hacés el trabajo, tocá <strong>Pendiente</strong> para pasarlo a <strong>Realizado</strong>. El odontograma se actualiza solo: el arreglo pasa de rojo a azul, la extracción queda como pieza ausente.</li>
+      </ol>
+      <p>Arriba a la derecha del plan ves el <strong>total pendiente</strong> (lo que le presupuestás al paciente) y el <strong>total realizado</strong>. Los precios de la demo son de ejemplo: en el sistema real cada consultorio carga su propio nomenclador y sus valores.</p>
+    </section>
+
+    <section id="evolucion">
+      <h2>8. Evolución y recetas</h2>
+      <h3>Evolución de la consulta</h3>
+      <p>Debajo del plan hay cuatro campos para escribir la consulta: <strong>S</strong> (lo que cuenta el paciente), <strong>O</strong> (lo que ves en el examen), <strong>A</strong> (tu evaluación) y <strong>P</strong> (el plan). Se guarda solo mientras escribís: aparece «Borrador · guardado».</p>
+      <h3>Recetas</h3>
+      <ol class="steps">
+        <li>En la ficha, tocá <strong>Escribir receta</strong>.</li>
+        <li>Escribí el medicamento y la indicación (por ejemplo: Ibuprofeno 600 mg, 1 cada 8 h por 3 días).</li>
+        <li>Si el paciente es alérgico, el sistema avisa. Probalo con la paciente de ejemplo, que es alérgica a la penicilina: escribí «Amoxicilina».</li>
+      </ol>
+      <div class="note">La receta de la demo es un registro interno. La receta electrónica válida (con firma y validación de la cobertura) se integra a través de una plataforma habilitada por el Ministerio de Salud; está en el plan de trabajo.</div>
+    </section>
+
+    <section id="whatsapp">
+      <h2>9. Recordatorios por WhatsApp</h2>
+      <p class="lead">Para que los pacientes no falten. En el menú, <strong>Recordatorios</strong> muestra los turnos de mañana (o del día que elijas) y el estado de cada aviso.</p>
+      <figure><img src="img/7-recordatorios-whatsapp.jpg" alt="Pantalla de recordatorios con los turnos de mañana, estado del aviso por WhatsApp y respuesta del paciente" loading="lazy" /><figcaption>Quién recibió el aviso, quién lo leyó y quién confirmó o canceló.</figcaption></figure>
+      <h3>Dos formas de mandarlos</h3>
+      <ul>
+        <li><strong>Manual, sin costo:</strong> tocás <strong>Enviar</strong> y se abre WhatsApp con el mensaje ya armado (nombre, día, hora, profesional y dirección). Solo tenés que apretar enviar.</li>
+        <li><strong>Automático:</strong> el sistema manda solo los avisos con anticipación (24 horas por defecto) desde el número del consultorio. El paciente responde con un botón «Confirmo» o «No puedo ir», y si cancela, el horario queda libre para otro paciente.</li>
+      </ul>
+      <p>El texto del mensaje, las horas de anticipación y la dirección se cambian en la misma pantalla. Si un paciente no quiere recibir avisos, responde BAJA y no le llegan más.</p>
+    </section>
+
+    <section id="facturacion">
+      <h2>10. Facturación y reportes</h2>
+      <p class="lead"><strong>Facturación</strong> lista las prestaciones del día con el total, lo que se le cobra a la obra social y lo que paga el paciente en caja.</p>
+      <figure><img src="img/8-facturacion.jpg" alt="Facturación del día: total facturado, a cobrar a obras sociales y cobrado en caja, con detalle por paciente y prestación" loading="lazy" /><figcaption>El cierre del día separado por obra social y caja.</figcaption></figure>
+      <p><strong>Reportes</strong> muestra cuántos pacientes atendió cada profesional, los ausentes y la ocupación de la agenda.</p>
+    </section>
+
+    <section id="preguntas">
+      <h2>Preguntas frecuentes</h2>
+      <h3>¿La recepcionista y el odontólogo ven lo mismo?</h3>
+      <p>Ven la misma agenda y la misma sala de espera, en tiempo real. La ficha clínica (odontograma, evolución y recetas) solo la ve el profesional.</p>
+      <h3>¿Puedo usarlo desde el celular?</h3>
+      <p>Sí. Funciona en cualquier navegador. En el celular el menú se abre con el botón de las tres líneas.</p>
+      <h3>¿Mis datos están seguros?</h3>
+      <p>En el sistema real, cada usuario entra con su mail y contraseña, los datos se guardan en servidores con copias de seguridad, la ficha clínica solo la ven los profesionales y cada apertura queda registrada. La sesión se cierra sola después de 30 minutos sin uso.</p>
+      <h3>¿Puedo pasar mis pacientes desde otro sistema o desde Excel?</h3>
+      <p>Sí, lo hacemos nosotros en la puesta en marcha.</p>
+      <h3>¿Qué falta para usarlo con pacientes reales?</h3>
+      <p>Crear la cuenta del consultorio, cargar profesionales, prestaciones y precios, y conectar el WhatsApp del consultorio. Te acompañamos en todo el proceso.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Cardo Software · Sistemas de gestión para consultorios y comercios. Consultas: <a href="https://wa.me/5491134745947" target="_blank" rel="noopener">WhatsApp +54 9 11 3474-5947</a>.</div>
+  </footer>
+</body>
+</html>
