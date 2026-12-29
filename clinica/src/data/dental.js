@@ -37,8 +37,17 @@ export const DENTAL_SERVICES = [
 ];
 export const serviceById = (id) => DENTAL_SERVICES.find((s) => s.id === id);
 
+// N.º de afiliado y DNI de ejemplo, derivados del id para que no cambien entre recargas
+const n = (id) => Number(id.slice(1));
+const memberFor = (id, insurance) => {
+  if (insurance.startsWith('OSDE')) return `61 ${String(482190 + n(id) * 37).padStart(6, '0')} 0${n(id) % 9 + 1}`;
+  if (insurance.startsWith('Swiss')) return `80${String(7012345 + n(id) * 911).slice(0, 7)}/0${n(id) % 4}`;
+  if (insurance === 'Particular') return '';
+  return String(31004500 + n(id) * 1234);
+};
 const basic = (id, name, sex, birth, insurance, phone) => ({
   id, name, sex, birth, insurance, phone,
+  dni: String(20100000 + n(id) * 1371177).slice(0, 8), coverage: { name: insurance.replace(/ \d+$/, ''), plan: (insurance.match(/ (\d+)$/) || [])[1] || '', member: memberFor(id, insurance) }, studies: [],
   mrn: `HC-${String(2000 + Number(id.slice(1))).padStart(5, '0')}`,
   blood: null, conditions: [], allergies: [], meds: [], vitals: null, hba1c: [], labs: [], lastVisit: null,
   teeth: {}, plan: [],
@@ -136,3 +145,32 @@ export const DENTAL_UPCOMING = [
   a('du6', 'o2', 'o10', '09:30', '10:00', 'Control de brackets', 'booked', { reminder: 'sent' }),
   a('du7', 'o2', 'o12', '10:00', '10:30', 'Toma de impresiones', 'booked', { reminder: null }),
 ];
+
+// Estudios de ejemplo (imágenes ilustrativas incluidas en la app)
+const SAMPLE_STUDIES = {
+  o1: [
+    { id: 'st1', type: 'Radiografía periapical', date: '2026-12-28', tooth: '46', note: 'Caries oclusal profunda, sin compromiso pulpar', name: 'periapical-46.svg', mime: 'image/svg+xml', size: 1183, src: 'estudios/periapical-46.svg', by: 'Dra. Carolina Paz' },
+    { id: 'st2', type: 'Análisis de sangre', date: '2026-11-20', note: 'Prequirúrgico extracción 48: coagulograma normal', name: 'analisis-sangre.pdf', mime: 'application/pdf', size: 2092, src: 'estudios/analisis-sangre-ejemplo.pdf', by: 'Recepción' },
+    { id: 'st3', type: 'Radiografía panorámica', date: '2026-09-02', note: '48 semiincluido. Conducto en 17', name: 'panoramica.svg', mime: 'image/svg+xml', size: 7630, src: 'estudios/panoramica-ejemplo.svg', by: 'Dra. Carolina Paz' },
+  ],
+  o2: [
+    { id: 'st4', type: 'Radiografía panorámica', date: '2026-10-15', note: 'Control anual', name: 'panoramica.svg', mime: 'image/svg+xml', size: 7630, src: 'estudios/panoramica-ejemplo.svg', by: 'Dra. Carolina Paz' },
+  ],
+};
+DENTAL_PATIENTS.forEach((p) => { if (SAMPLE_STUDIES[p.id]) p.studies = SAMPLE_STUDIES[p.id]; });
+
+// Turnos del resto de la semana (offset = días desde hoy), para ver la agenda semanal
+DENTAL_UPCOMING.push(
+  a('dw1', 'o1', 'o5', '09:00', '09:30', 'Limpieza', 'booked', { offset: 2 }),
+  a('dw2', 'o1', 'o9', '10:00', '10:45', 'Arreglo pieza 36', 'booked', { offset: 2 }),
+  a('dw3', 'o1', 'o11', '11:30', '12:00', 'Control', 'booked', { offset: 2 }),
+  a('dw4', 'o2', 'o3', '09:30', '10:00', 'Control de ortodoncia', 'booked', { offset: 2 }),
+  a('dw5', 'o1', 'o2', '08:30', '09:15', 'Arreglo pieza 36', 'booked', { offset: 3 }),
+  a('dw6', 'o1', 'o8', '10:00', '11:00', 'Tratamiento de conducto', 'booked', { offset: 3 }),
+  a('dw7', 'o2', 'o10', '11:00', '11:30', 'Control de brackets', 'booked', { offset: 3 }),
+  a('dw8', 'o1', 'o13', '09:00', '09:30', 'Limpieza', 'booked', { offset: 4 }),
+  a('dw9', 'o1', 'o1', '12:00', '12:45', 'Derivación cirugía 48 · control', 'booked', { offset: 4 }),
+  a('dw10', 'o2', 'o7', '10:00', '10:30', 'Control de brackets', 'booked', { offset: 4 }),
+  a('dw11', 'o1', 'o6', '09:30', '10:30', 'Prueba de corona 21', 'booked', { offset: 5 }),
+  a('dw12', 'o2', 'o12', '09:00', '10:00', 'Colocación de brackets', 'booked', { offset: 5 }),
+);

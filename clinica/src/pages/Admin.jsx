@@ -92,7 +92,7 @@ export function Billing() {
           <tbody>
             {rows.map(({ a, p, total, covered, copay, label }) => (
               <tr key={a.id}>
-                <td>{a.start}</td><td>{p.name}</td><td>{p.insurance}</td><td>{label}</td>
+                <td>{a.start}</td><td>{p.name}</td><td>{p.insurance}{a.auth?.token && <small className="muted block">token {a.auth.token}</small>}{a.auth?.status === 'pendiente' && <span className="chip chip-amber chip-xs">falta token</span>}</td><td>{label}</td>
                 <td className="right">{money(total)}</td><td className="right">{money(covered)}</td><td className="right">{money(copay)}</td>
               </tr>
             ))}
