@@ -52,12 +52,7 @@ Cada vez que alguien abre o modifica una historia clínica queda registrado en `
 El sistema es un **proyecto aparte de la web de la empresa**: tiene su propia dirección (por ejemplo `https://alivia-app.vercel.app`). Es uno solo para todos los clientes: **cada consultorio tiene su propio espacio**, separado de los demás, y lo crea quien lo administra.
 
 1. Creá un proyecto en [supabase.com](https://supabase.com). Elegí la región **São Paulo** (la más cercana a Argentina) y guardá la contraseña de la base.
-2. En **SQL Editor**, ejecutá estos archivos, en este orden (cada uno: pegar todo y *Run*):
-   1. `supabase/schema.sql`
-   2. `supabase/recordatorios.sql`
-   3. `supabase/bot.sql`
-   4. `supabase/importacion.sql`
-   5. `supabase/odontologia.sql` (odontograma, plan, estudios, nomenclador, cobertura y token)
+2. En **SQL Editor → New query**, pegá **todo** el contenido de `supabase/todo-en-uno.sql` y tocá **Run**. Es la base completa en un solo paso (junta, en orden, `schema.sql`, `recordatorios.sql`, `bot.sql`, `importacion.sql` y `odontologia.sql`). Ejecutalo una sola vez, en un proyecto nuevo. Si cambiás alguno de esos archivos, volvé a armarlo.
 3. En **Edge Functions → Deploy a new function → Via editor**, creá una función llamada **`crear-usuario`** y pegá el contenido de `supabase/functions/crear-usuario/index.ts`. Es la que deja crear usuarios con contraseña desde **Equipo**.
 4. En **Vercel → Add New → Project**, importá este mismo repositorio otra vez y en **Root Directory** elegí **`clinica`** (la configuración ya está en `clinica/vercel.json`). En **Environment Variables** cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (Supabase, **Project Settings → API**) y tocá **Deploy**. Ponele un nombre como `alivia-app`.
 5. En Supabase, **Authentication → URL Configuration**:
