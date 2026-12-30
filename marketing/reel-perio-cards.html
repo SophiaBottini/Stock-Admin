@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<!-- Placas del reel vertical de Alivia Perio (1080x1920): portada, marco del video y cierre -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1080px; height: 1920px; overflow: hidden; font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .card { width: 1080px; height: 1920px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; padding: 0 70px;
+    background: radial-gradient(900px 800px at 90% -5%, #24507a 0%, transparent 60%), radial-gradient(800px 700px at 0% 105%, rgba(61,219,166,.2), transparent 60%), linear-gradient(165deg, #12233b, #0b1729); }
+  .brand { display: inline-flex; align-items: center; gap: 16px; font-weight: 800; font-size: 40px; letter-spacing: -.02em; }
+  .brand em { font-style: normal; font-weight: 500; opacity: .7; margin-left: 6px; }
+  .tag { margin-top: 70px; font-size: 34px; font-weight: 700; color: #3ddba6; background: rgba(61,219,166,.12); border: 1px solid rgba(61,219,166,.35); padding: 12px 30px; border-radius: 999px; }
+  h1 { font-size: 112px; line-height: 1.02; letter-spacing: -.04em; font-weight: 800; margin-top: 40px; }
+  h1 span { color: #3ddba6; }
+  .sub { margin-top: 44px; font-size: 40px; line-height: 1.3; color: #c9d6e6; font-weight: 500; }
+  .mic { margin-top: 80px; width: 210px; height: 210px; border-radius: 50%; background: #e0675a; display: grid; place-items: center; box-shadow: 0 0 0 26px rgba(224,103,90,.16), 0 0 0 56px rgba(224,103,90,.07); }
+  .perks { display: flex; flex-direction: column; gap: 20px; margin-top: 70px; width: 100%; }
+  .perks div { font-size: 38px; font-weight: 700; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 22px 30px; border-radius: 22px; text-align: left; }
+  .perks div b { color: #3ddba6; margin-right: 12px; }
+  .wa { margin-top: 70px; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; color: #12233b; border-radius: 30px; padding: 30px 50px; }
+  .wa small { font-size: 30px; font-weight: 700; color: #10a36f; }
+  .wa b { font-size: 66px; font-weight: 800; letter-spacing: -.02em; }
+  .foot { position: absolute; bottom: 70px; left: 0; right: 0; font-size: 28px; color: #93a4ba; font-weight: 600; }
+  /* Marco del video: banda de arriba y de abajo alrededor de la grabación 1080x1350 */
+  .frame { width: 1080px; height: 1920px; background: linear-gradient(165deg, #12233b, #0b1729); position: relative; }
+  .frame .top { height: 300px; display: flex; flex-direction: column; justify-content: center; padding: 0 60px; color: #fff; }
+  .frame .top .brand { font-size: 34px; }
+  .frame .top h2 { font-size: 66px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; margin-top: 18px; }
+  .frame .top h2 span { color: #3ddba6; }
+  .frame .hole { position: absolute; top: 300px; left: 0; width: 1080px; height: 1350px; background: #fff; }
+  .frame .bottom { position: absolute; top: 1650px; left: 0; right: 0; height: 270px; display: flex; align-items: center; justify-content: center; gap: 22px; color: #fff; font-size: 38px; font-weight: 700; }
+  .frame .bottom i { font-style: normal; color: #3ddba6; }
+  [hidden] { display: none !important; }
+</style></head>
+<body>
+<section class="card" id="intro">
+  <div class="brand"><svg width="58" height="58" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff" fill-opacity=".1"/><path d="M9 16.5 14 21l9-10" fill="none" stroke="#3ddba6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cardo<em>Software</em></span></div>
+  <div class="tag">Alivia Perio</div>
+  <h1>Periodontograma <span>por voz</span></h1>
+  <p class="sub">Sondeás, dictás los valores<br />y el gráfico se arma solo.</p>
+  <div class="mic"><svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+</section>
+
+<section class="frame" id="frame" hidden>
+  <div class="top">
+    <div class="brand"><svg width="48" height="48" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff" fill-opacity=".1"/><path d="M9 16.5 14 21l9-10" fill="none" stroke="#3ddba6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Alivia Perio</span></div>
+    <h2>Periodontograma <span>por voz</span>, sin soltar la sonda</h2>
+  </div>
+  <div class="hole"></div>
+  <div class="bottom"><i>●</i> Para odontólogos y estudiantes</div>
+</section>
+
+<section class="card" id="outro" hidden>
+  <div class="brand"><svg width="58" height="58" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff" fill-opacity=".1"/><path d="M9 16.5 14 21l9-10" fill="none" stroke="#3ddba6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cardo<em>Software</em></span></div>
+  <h1 style="font-size: 96px">Probalo <span>gratis</span></h1>
+  <div class="perks">
+    <div><b>✓</b>Dictado en Chrome, Edge y Safari</div>
+    <div><b>✓</b>Índices y gráfico al instante</div>
+    <div><b>✓</b>Evolución entre exámenes y PDF</div>
+    <div><b>✓</b>Integrado a la ficha en Alivia</div>
+  </div>
+  <div class="wa"><small>Pedí el link por WhatsApp</small><b>11 3474-5947</b></div>
+  <div class="foot">Datos de pacientes ficticios</div>
+</section>
+</body></html>
