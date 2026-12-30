@@ -4,6 +4,8 @@ import Icon, { Logo } from './Icon.jsx';
 import { useAuth } from '../auth.jsx';
 import { DEMO_ROLES, ageOf, nowTime, todayLabel, useStore } from '../store.jsx';
 import AppointmentModal from './AppointmentModal.jsx';
+import { FEATURE_PLAN, PLAN_LABEL, hasFeature } from '../lib/plans.js';
+import { CONTACT } from '../config.js';
 
 // show: qué roles ven cada sección ('all', 'clinical', 'admin', 'billing')
 const NAV = [
@@ -11,18 +13,40 @@ const NAV = [
     { to: '', icon: 'grid', label: 'Hoy', end: true },
     { to: '/turnos', icon: 'calendar', label: 'Turnos' },
     { to: '/pacientes', icon: 'record', label: 'Pacientes' },
-    { to: '/recordatorios', icon: 'chat', label: 'Recordatorios' },
-    { to: '/bot', icon: 'bot', label: 'Bot de WhatsApp' },
+    { to: '/recordatorios', icon: 'chat', label: 'Recordatorios', feature: 'recordatorios' },
+    { to: '/bot', icon: 'bot', label: 'Bot de WhatsApp', feature: 'bot' },
     { to: '/laboratorio', icon: 'flask', label: 'Laboratorio', badge: 'labs', show: 'clinical', medicalOnly: true },
     { to: '/farmacia', icon: 'pill', label: 'Farmacia', show: 'clinical', medicalOnly: true },
   ] },
   { section: 'Administración', items: [
     { to: '/facturacion', icon: 'receipt', label: 'Facturación', show: 'billing' },
-    { to: '/nomenclador', icon: 'file', label: 'Nomenclador', show: 'billing', dentalOnly: true },
+    { to: '/nomenclador', icon: 'file', label: 'Nomenclador', show: 'billing', dentalOnly: true, feature: 'nomenclador' },
     { to: '/reportes', icon: 'chart', label: 'Reportes' },
     { to: '/equipo', icon: 'usercheck', label: 'Equipo', show: 'admin' },
   ] },
 ];
+
+// Aviso del plan: días de prueba, vencimiento cercano o suscripción vencida
+function PlanBanner({ clinic }) {
+  const st = clinic.planStatus;
+  if (!st?.limited) return null;
+  const soon = st.active && st.plan !== 'prueba' && st.daysLeft <= 7;
+  if (st.active && st.plan !== 'prueba' && !soon) return null;
+  const text = !st.active ? `Hola! Quiero renovar Alivia para ${clinic.name}.` : `Hola! Quiero elegir un plan de Alivia para ${clinic.name}.`;
+  const wa = CONTACT.whatsapp ? `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}` : null;
+  const days = st.daysLeft === 1 ? '1 día' : `${st.daysLeft} días`;
+  return (
+    <div className={`plan-banner ${!st.active ? 'plan-banner-off' : ''}`} role="status">
+      <Icon name={st.active ? 'clock' : 'lock'} size={16} />
+      <span>{!st.active
+        ? <><strong>La suscripción venció.</strong> Tus datos están guardados y los podés ver, pero no cargar ni cambiar nada.</>
+        : st.plan === 'prueba'
+          ? <><strong>Prueba gratis:</strong> te {st.daysLeft === 1 ? 'queda' : 'quedan'} {days} con todas las funciones.</>
+          : <><strong>Tu plan {st.label} vence en {days}.</strong></>}</span>
+      {wa && <a className="btn btn-sm" href={wa} target="_blank" rel="noreferrer">{st.active ? 'Elegir mi plan' : 'Renovar'}</a>}
+    </div>
+  );
+}
 
 export const Avatar = ({ text, color = 'peach', size = 'md' }) => <span className={`avatar avatar-${color} avatar-${size}`}>{text}</span>;
 
@@ -100,6 +124,7 @@ export default function Layout() {
               <NavLink key={i.to} to={base + i.to} end={i.end} className="nav-item">
                 <Icon name={i.icon} /> <span>{i.label}</span>
                 {i.badge === 'labs' && pendingLabs > 0 && <em className="badge">{pendingLabs}</em>}
+                {i.feature && !hasFeature(state.clinic.planStatus, i.feature) && <em className="plan-lock" title={`Incluido desde el plan ${PLAN_LABEL[FEATURE_PLAN[i.feature]]}`}><Icon name="lock" size={12} /></em>}
               </NavLink>
             ))}
           </nav>
@@ -136,6 +161,7 @@ export default function Layout() {
           </div>
         </header>
         <main className="content">
+          <PlanBanner clinic={state.clinic} />
           {error && <div className="alert" role="alert"><Icon name="alert" size={16} /> <span>{error}</span><button className="link" onClick={clearError}>Cerrar</button></div>}
           <Outlet />
         </main>

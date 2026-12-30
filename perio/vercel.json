@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "installCommand": "cd ../clinica && npm ci",
+  "buildCommand": "cd ../clinica && VITE_APP=perio npx vite build --outDir ../perio/dist --emptyOutDir",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

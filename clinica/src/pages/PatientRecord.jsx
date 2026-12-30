@@ -6,6 +6,7 @@ import { Avatar } from '../components/Layout.jsx';
 import { Odontogram, TreatmentPlan } from '../components/Odontogram.jsx';
 import Studies from '../components/Studies.jsx';
 import PerioExams from '../components/PerioExams.jsx';
+import { Upsell, useFeature } from '../components/PlanGate.jsx';
 import PatientModal from '../components/PatientModal.jsx';
 import { coverageOf } from '../data/coverage.js';
 import { ageOf, fmtDate, initials, nowTime, toMin, todayISO, uid, useStore } from '../store.jsx';
@@ -188,6 +189,7 @@ export default function PatientRecord() {
   const [edit, setEdit] = useState(false);
   const [editData, setEditData] = useState(false);
   const [tab, setTab] = useState('odo');
+  const perioOn = useFeature('perio');
   const p = state.patients.find((x) => x.id === id);
   const needsLoad = Boolean(p && can.clinical && !p.clinicalLoaded);
   useEffect(() => { if (needsLoad) loadRecord(id); }, [id, needsLoad, loadRecord]);
@@ -261,7 +263,8 @@ export default function PatientRecord() {
               <button type="button" className={tab === 'perio' ? 'active' : ''} onClick={() => setTab('perio')}>Periodontograma{p.perios?.length ? ` (${p.perios.length})` : ''}</button>
             </div>
           )}
-          {dental && tab === 'perio' && (
+          {dental && tab === 'perio' && !perioOn && <Upsell feature="perio" compact />}
+          {dental && tab === 'perio' && perioOn && (
             <PerioExams exams={p.perios || []} title={`Periodontograma · ${p.name}`} today={todayISO()}
               onChange={(perios) => dispatch({ type: 'SET_PERIO', patientId: p.id, perios })} />
           )}

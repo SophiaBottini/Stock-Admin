@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { planStatus } from './lib/plans.js';
 import { errorMessage, supabase } from './lib/supabase.js';
 import { useAuth } from './auth.jsx';
 import { initials, reducer, StoreContext, useRealClock } from './store.jsx';
@@ -42,6 +43,7 @@ const mapClinic = (c) => ({
   id: c.id, name: c.name, city: c.city, address: c.address || '', phone: c.phone || '',
   remindersAuto: !!c.reminders_auto, reminderHours: c.reminder_hours || 24, reminderText: c.reminder_text || '',
   specialty: c.specialty || 'medicina',
+  planStatus: planStatus(c.plan, c.active_until),
   bookingBot: false, // el bot real atiende en el WhatsApp de la clínica; el simulador es solo para la demo
 });
 

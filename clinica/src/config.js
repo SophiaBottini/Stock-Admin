@@ -2,7 +2,7 @@
 // Completalos antes de publicar: sin WhatsApp, el formulario muestra el texto para copiar.
 export const CONTACT = {
   // Número con código de país, sin + ni espacios. Ej.: '5491155550000'
-  whatsapp: '',
+  whatsapp: '5491134745947',
   // Mail para recibir consultas. Ej.: 'hola@alivia.com.ar'
   email: '',
 };

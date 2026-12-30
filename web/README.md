@@ -23,3 +23,6 @@ cd web && npx serve .
   `VITE_SHARE=1 VITE_SHARE_START=/odonto npx vite build --base ./ --outDir ../web/demo/odontologia`
   (y `VITE_SHARE_START=/demo` con `--outDir ../web/demo/clinica`, `VITE_SHARE_START=/perio` con `--outDir ../web/demo/perio`, y `VITE_CLINIC=dreyer` con `--outDir ../web/demo/dreyer`). Volvé a generarlas cuando cambie la app; la compilación borra las etiquetas `robots` y `claude:search` de cada `index.html`, así que hay que volver a ponerlas.
 - `manual/odontologia.html`: manual de usuario para consultorios odontológicos. Se puede imprimir o guardar como PDF desde el navegador.
+
+## Publicación
+Es un proyecto de Vercel aparte con **Root Directory** `web` (configuración en `web/vercel.json`). Ver `DEPLOY.md` en la raíz para los demás productos.
