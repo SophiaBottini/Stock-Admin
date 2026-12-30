@@ -1,8 +1,10 @@
-# Pruebas automáticas: corren en cada cambio subido y en cada pull request
+# Pruebas automáticas: corren en cada pull request y en cada cambio que llega a main
 name: Pruebas
 
 on:
+  # Una sola corrida por cambio: en los pull requests y al pasar a main (antes corría dos veces y llegaban mails repetidos)
   push:
+    branches: [main]
   pull_request:
 
 jobs:
