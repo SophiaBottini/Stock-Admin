@@ -626,3 +626,101 @@ a.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .created-box pre { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #fff; border-radius: 8px; padding: 10px; border: 1px solid #e2e8f0; }
 .row-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .form-title { margin: 4px 0 2px; font-size: 14px; }
+.form-error { color: var(--red-ink); font-size: 13px; margin: 8px 0 0; }
+
+/* ===== Periodontograma ===== */
+.perio { display: grid; gap: 14px; outline: none; }
+.perio-controls { padding: 16px 18px; display: grid; gap: 12px; }
+.perio-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.perio-top h3 { margin: 0; font-size: 16px; }
+.perio-top .muted { font-size: 12.5px; }
+.perio-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.perio-now { display: flex; flex-direction: column; padding: 4px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 8px; }
+.perio-now small { font-size: 11px; color: var(--accent-2); text-transform: uppercase; letter-spacing: .04em; }
+.perio-now strong { font-size: 14px; }
+.btn-rec { background: var(--red); border-color: var(--red); color: #fff; animation: perio-pulse 1.4s ease-in-out infinite; }
+@keyframes perio-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 103, 90, .45); } 50% { box-shadow: 0 0 0 7px rgba(224, 103, 90, 0); } }
+.perio-type { display: flex; gap: 8px; }
+.perio-type input { flex: 1; height: 34px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13px; min-width: 0; }
+.perio-log { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; font-size: 12.5px; }
+.perio-log span { background: #f3f6f8; color: var(--muted); padding: 3px 9px; border-radius: 999px; }
+.perio-log .perio-last { background: var(--green-bg); color: var(--green-ink); font-weight: 600; }
+.perio-log .perio-heard { background: #fff; border: 1px dashed var(--line); font-style: italic; }
+.perio-help { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; font-size: 13px; background: #f8fafb; border-radius: 12px; padding: 12px 14px; }
+.perio-help div { display: flex; flex-direction: column; }
+.perio-help span { color: var(--muted); font-size: 12.5px; }
+.perio-help p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12.5px; }
+.perio-stats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.perio-stats div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.perio-stats small { display: block; color: var(--muted); font-size: 11.5px; }
+.perio-stats strong { font-size: 18px; }
+.perio-chart { padding: 14px 16px; overflow-x: auto; }
+.perio-band { min-width: 860px; margin-bottom: 14px; }
+.perio-band h4 { margin: 6px 0 6px; font-size: 13px; color: var(--accent-2); }
+.perio-row { display: grid; grid-template-columns: 92px repeat(16, 48px); align-items: center; }
+.perio-label { font-size: 11.5px; color: var(--muted); }
+.perio-tooth { display: flex; justify-content: center; gap: 1px; border-left: 1px solid var(--line-2); min-height: 22px; align-items: center; }
+.perio-tooth.is-absent { background: repeating-linear-gradient(45deg, #f4f6f8, #f4f6f8 4px, #fff 4px, #fff 8px); }
+.perio-head .perio-tooth { min-height: 26px; }
+.ptn { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.ptn-on { background: var(--accent); color: #fff; }
+.is-absent .ptn { color: #b5c0ca; text-decoration: line-through; }
+.pv { width: 15px; height: 20px; border: 1px solid transparent; background: #f6f9fb; border-radius: 4px; font: inherit; font-size: 11.5px; font-weight: 600; padding: 0; cursor: pointer; color: var(--text); }
+.pv-mid { color: var(--amber-ink); background: var(--amber-bg); }
+.pv-hi { color: #fff; background: var(--red); }
+.pv-on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(42, 155, 183, .25); background: #fff; color: var(--text); }
+.perio-row-pd .pv { height: 22px; font-size: 12.5px; }
+.pf { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #d3dbe2; background: #fff; padding: 0; cursor: pointer; margin: 0 1px; }
+.pf-bop.pf-on { background: var(--red); border-color: var(--red); }
+.pf-plq.pf-on { background: var(--violet); border-color: var(--violet); }
+.pf-sup { box-shadow: 0 0 0 2px var(--amber); }
+.psel { width: 42px; height: 22px; font-size: 11.5px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 0 2px; }
+.perio-graph-row { align-items: start; margin-top: 2px; }
+.perio-graph { display: block; grid-column: 2 / span 16; }
+.g-grid { stroke: #eef2f5; stroke-width: 1; }
+.g-cej { stroke: #9fb0bf; stroke-width: 1; stroke-dasharray: 3 3; }
+.g-sep { stroke: #edf1f4; }
+.g-absent { fill: #f4f6f8; }
+.g-impl { font-size: 9px; fill: var(--accent-2); text-anchor: middle; }
+.g-pd { fill: none; stroke: var(--red); stroke-width: 2; stroke-linejoin: round; }
+.g-mg { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
+.perio-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; margin: 4px 0 0; color: var(--text); }
+.lg { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.lg-pd { background: var(--red); } .lg-mg { background: var(--blue); }
+.lg-bop, .lg-sup, .lg-plq { width: 9px; height: 9px; border-radius: 50%; }
+.lg-bop { background: var(--red); } .lg-sup { background: #fff; box-shadow: 0 0 0 2px var(--amber); } .lg-plq { background: var(--violet); }
+.perio-empty { display: flex; align-items: center; gap: 14px; padding: 18px; flex-wrap: wrap; }
+.perio-empty h3 { margin: 0 0 4px; font-size: 16px; }
+.perio-empty p { margin: 0; font-size: 13.5px; max-width: 560px; }
+.perio-empty > div { flex: 1; min-width: 240px; }
+.perio-evo .row-on td { background: var(--accent-soft); }
+@media (max-width: 1100px) { .perio-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .perio-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .perio-now { width: 100%; } }
+@media print {
+  .sidebar, .topbar, .perio-type, .perio-log, .perio-help, .perio-bar .btn, .perio-bar .seg, .perio-top .btn, .perio-top .select, .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+  .perio-chart { overflow: visible; }
+  .perio-band { break-inside: avoid; }
+  @page { size: A4 landscape; margin: 10mm; }
+}
+.record-tabs { align-self: flex-start; }
+/* Alivia Perio (herramienta suelta) */
+.perio-app { min-height: 100vh; padding: 18px 22px 40px; max-width: 1500px; margin: 0 auto; }
+.perio-app-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.perio-app-head .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; }
+.perio-app-head .brand span span { color: var(--accent); }
+.perio-app-head .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--dark); color: #fff; display: grid; place-items: center; }
+.perio-app-head p { margin: 0; font-size: 13px; }
+.perio-app-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.perio-patients { padding: 14px; display: grid; gap: 10px; }
+.perio-add { display: grid; gap: 6px; }
+.perio-add input { width: 100%; box-sizing: border-box; height: 34px !important; }
+.perio-add input { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; }
+.perio-patients ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.perio-patients li { display: flex; align-items: center; border-radius: 10px; }
+.perio-patients li.on { background: var(--accent-soft); }
+.perio-patients li > button:first-child { flex: 1; text-align: left; border: 0; background: none; padding: 8px 10px; cursor: pointer; font: inherit; display: flex; flex-direction: column; }
+.perio-patients li strong { font-size: 13.5px; } .perio-patients li small { color: var(--muted); font-size: 12px; }
+@media (max-width: 860px) { .perio-app-body { grid-template-columns: 1fr; } .perio-app { padding: 12px; } }
+@media print { .perio-app { padding: 0; } .perio-app-body { grid-template-columns: 1fr; } }

@@ -21,10 +21,10 @@ const mapPatient = (r) => ({
   coverage: r.coverage && r.coverage.name ? r.coverage : { name: (r.insurance || 'Particular').replace(/ \d+$/, ''), plan: '', member: '' },
   remindersOff: !!r.reminders_off,
   blood: null, conditions: [], allergies: [], meds: [], vitals: null, hba1c: [], labs: [], lastVisit: null, clinicalLoaded: false,
-  teeth: {}, plan: [], studies: [],
+  teeth: {}, plan: [], studies: [], perios: [],
 });
 // Datos de la ficha que se cargan al abrirla: una recarga de la lista de pacientes no los pisa
-const CLINICAL_KEYS = ['clinicalLoaded', 'blood', 'conditions', 'allergies', 'meds', 'vitals', 'hba1c', 'labs', 'lastVisit', 'history', 'teeth', 'plan', 'studies'];
+const CLINICAL_KEYS = ['clinicalLoaded', 'blood', 'conditions', 'allergies', 'meds', 'vitals', 'hba1c', 'labs', 'lastVisit', 'history', 'teeth', 'plan', 'studies', 'perios'];
 const keepClinical = (fresh, old) => (old?.clinicalLoaded ? { ...fresh, ...Object.fromEntries(CLINICAL_KEYS.map((k) => [k, old[k]])) } : fresh);
 const mapStudy = (r) => ({
   id: r.id, type: r.kind, date: r.day, tooth: r.tooth, note: r.note, name: r.name, mime: r.mime, size: r.size, fileKey: r.path, by: r.created_by_name || '',
@@ -182,6 +182,11 @@ export function RemoteStoreProvider({ children }) {
         if (a.auth) must(await supabase.from('appointments').update({ auth: a.auth }).eq('id', a.id));
         return loadAppointments();
       // Ficha odontológica: se guarda completa (odontograma + plan) en cada cambio
+      case 'SET_PERIO': {
+        if (!latest.current.patients.find((x) => x.id === a.patientId)?.clinicalLoaded) throw new Error('La ficha todavía se estaba cargando. Volvé a hacer el cambio.');
+        must(await supabase.rpc('save_perio', { pid: a.patientId, perios: a.perios }));
+        return undefined;
+      }
       case 'SET_TOOTH': case 'ADD_TREATMENT': case 'SET_TREATMENT': case 'REMOVE_TREATMENT': {
         const p = latest.current.patients.find((x) => x.id === a.patientId);
         if (!p?.clinicalLoaded) throw new Error('La ficha todavía se estaba cargando. Volvé a hacer el cambio.');
@@ -290,7 +295,7 @@ export function RemoteStoreProvider({ children }) {
       data: {
         clinicalLoaded: true, blood: c.blood || null, conditions: c.conditions || [], allergies: c.allergies || [], meds: c.meds || [],
         vitals: c.vitals || null, hba1c: c.hba1c || [], labs: c.labs || [], lastVisit: c.last_visit || null, history: data.history || [],
-        teeth: c.teeth || {}, plan: c.plan || [],
+        teeth: c.teeth || {}, plan: c.plan || [], perios: c.perios || [],
       },
     });
     const st = await supabase.from('studies').select('*').eq('patient_id', pid).order('day', { ascending: false });

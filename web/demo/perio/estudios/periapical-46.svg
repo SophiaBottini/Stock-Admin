@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#4a5055"/><stop offset="1" stop-color="#08090a"/></radialGradient><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f3"/><stop offset="1" stop-color="#9aa3a8"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+<rect width="600" height="800" rx="30" fill="url(#bg)"/>
+<g filter="url(#b)">
+<path d="M120 170 q90 -40 180 0 l-10 150 q-80 20 -160 0z" fill="url(#t)"/>
+<path d="M140 320 l30 300 l25 -300 M240 320 l25 290 l25 -290" fill="#aab2b7"/>
+<path d="M330 180 q80 -35 160 0 l-8 140 q-72 18 -144 0z" fill="url(#t)"/>
+<path d="M350 320 l30 280 l25 -280 M420 320 l25 270 l20 -270" fill="#aab2b7"/>
+<ellipse cx="210" cy="215" rx="42" ry="30" fill="#2b3034"/>
+<ellipse cx="410" cy="225" rx="40" ry="18" fill="#ffffff"/>
+</g>
+<g font-family="Arial, sans-serif" fill="#d8dee2" font-size="18"><text x="30" y="770" opacity=".85">Pieza 46 · 28/12/2026</text><text x="570" y="770" text-anchor="end" opacity=".85">ILUSTRATIVA · DEMO</text></g>
+</svg>

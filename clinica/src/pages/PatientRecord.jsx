@@ -5,9 +5,10 @@ import Modal from '../components/Modal.jsx';
 import { Avatar } from '../components/Layout.jsx';
 import { Odontogram, TreatmentPlan } from '../components/Odontogram.jsx';
 import Studies from '../components/Studies.jsx';
+import PerioExams from '../components/PerioExams.jsx';
 import PatientModal from '../components/PatientModal.jsx';
 import { coverageOf } from '../data/coverage.js';
-import { ageOf, fmtDate, initials, nowTime, toMin, uid, useStore } from '../store.jsx';
+import { ageOf, fmtDate, initials, nowTime, toMin, todayISO, uid, useStore } from '../store.jsx';
 
 function Vital({ icon, label, value, unit, status, tone }) {
   return (
@@ -181,11 +182,12 @@ function ClinicalModal({ patient, onClose }) {
 
 export default function PatientRecord() {
   const { id } = useParams();
-  const { state, base, mode, can, doctorById, loadRecord } = useStore();
+  const { state, base, mode, can, doctorById, loadRecord, dispatch } = useStore();
   const dental = state.clinic.specialty === 'odontologia';
   const [rx, setRx] = useState(false);
   const [edit, setEdit] = useState(false);
   const [editData, setEditData] = useState(false);
+  const [tab, setTab] = useState('odo');
   const p = state.patients.find((x) => x.id === id);
   const needsLoad = Boolean(p && can.clinical && !p.clinicalLoaded);
   useEffect(() => { if (needsLoad) loadRecord(id); }, [id, needsLoad, loadRecord]);
@@ -253,9 +255,19 @@ export default function PatientRecord() {
         </aside>
 
         <div className="record-main">
-          {dental && <Odontogram patient={p} />}
-          {dental && <TreatmentPlan patient={p} />}
-          {dental && <Studies patient={p} />}
+          {dental && (
+            <div className="seg record-tabs">
+              <button type="button" className={tab === 'odo' ? 'active' : ''} onClick={() => setTab('odo')}>Odontograma, plan y estudios</button>
+              <button type="button" className={tab === 'perio' ? 'active' : ''} onClick={() => setTab('perio')}>Periodontograma{p.perios?.length ? ` (${p.perios.length})` : ''}</button>
+            </div>
+          )}
+          {dental && tab === 'perio' && (
+            <PerioExams exams={p.perios || []} title={`Periodontograma · ${p.name}`} today={todayISO()}
+              onChange={(perios) => dispatch({ type: 'SET_PERIO', patientId: p.id, perios })} />
+          )}
+          {dental && tab === 'odo' && <Odontogram patient={p} />}
+          {dental && tab === 'odo' && <TreatmentPlan patient={p} />}
+          {dental && tab === 'odo' && <Studies patient={p} />}
           {dental ? null : p.vitals ? (
             <div className="vitals">
               <Vital icon="heart" label="Presión" value={p.vitals.bp} unit="mmHg" status={bpHigh ? 'Levemente alta' : 'Normal'} tone={bpHigh ? 'amber' : 'green'} />
