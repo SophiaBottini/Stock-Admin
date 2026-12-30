@@ -20,7 +20,7 @@ jobs:
           cache: npm
           cache-dependency-path: clinica/package-lock.json
       - run: npm ci
-      - name: Pruebas (planes, alta de clientes, periodontograma, bot)
+      - name: Pruebas (planes, alta de clientes, periodontograma, bot, cobro de Alivia Perio)
         run: npm test
       - name: Compila el sistema
         run: VITE_PORTAL=1 npx vite build
@@ -41,10 +41,33 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
+      - name: Prepara la base de pruebas
+        run: psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/tests/ci-prelude.sql
       - name: Crea la base completa
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/todo-en-uno.sql
       - name: Pruebas de planes
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f clinica/supabase/tests/planes.test.sql
+
+  base-perio:
+    name: Base de Alivia Perio (cuentas, límites y permisos)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: supabase/postgres:17.12.0.013
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepara la base de pruebas
+        run: psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/tests/ci-prelude.sql
+      - name: Crea la base de Alivia Perio
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f perio/supabase/perio.sql
+      - name: Pruebas de cuentas y planes
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f perio/supabase/tests/perio.test.sql
 
   percha:
     name: Percha (compilación)

@@ -16,6 +16,8 @@ import Team from './pages/Team.jsx';
 import Reminders from './pages/Reminders.jsx';
 import Landing from './pages/Landing.jsx';
 import PerioApp from './pages/PerioApp.jsx';
+import PerioCloud from './perio/PerioCloud.jsx';
+import { isConfigured } from './lib/supabase.js';
 import PlanGate from './components/PlanGate.jsx';
 import PlatformAdmin from './pages/PlatformAdmin.jsx';
 import { Forgot, Login, NewPassword, Onboarding, Signup } from './pages/Auth.jsx';
@@ -30,6 +32,7 @@ const PORTAL = import.meta.env.VITE_PORTAL === '1';
 const BASENAME = SHARE ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '') || undefined;
 // Alivia Perio como sitio propio (VITE_APP=perio): la herramienta en la raíz y nada más
 const PERIO_ONLY = import.meta.env.VITE_APP === 'perio';
+// Con su proyecto de Supabase conectado tiene cuentas y suscripción; sin conectar, queda la versión sin cuenta
 
 // Las pantallas son las mismas en la demo (datos de ejemplo en el navegador) y en la app real (servidor)
 const screens = [
@@ -50,7 +53,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>
       <Router basename={BASENAME}>
-        {PERIO_ONLY ? <Routes><Route path="*" element={<PerioApp />} /></Routes> : (
+        {PERIO_ONLY ? (isConfigured ? <PerioCloud /> : <Routes><Route path="*" element={<PerioApp />} /></Routes>) : (
         <Routes>
           <Route path="/" element={SHARE ? <Navigate to={SHARE_START} replace /> : PORTAL ? <Navigate to="/app" replace /> : <Landing />} />
           <Route path="/presentacion" element={<Landing />} />

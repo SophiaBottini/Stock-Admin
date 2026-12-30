@@ -32,6 +32,20 @@ export function newChart(date = new Date().toISOString().slice(0, 10)) {
   return { date, teeth: Object.fromEntries([...UPPER, ...LOWER].map((n) => [n, emptyTooth()])) };
 }
 
+// Completa un periodontograma que llegue incompleto (datos viejos, importados o editados a mano)
+export function normalizeChart(chart, date) {
+  const base = newChart(chart?.date || date);
+  const teeth = chart && typeof chart.teeth === 'object' && chart.teeth ? chart.teeth : {};
+  for (const n of Object.keys(base.teeth)) {
+    const t = teeth[n];
+    if (!t || typeof t !== 'object') continue;
+    const e = base.teeth[n];
+    const sites = (list) => [0, 1, 2].map((i) => ({ ...emptySite(), ...(Array.isArray(list) && list[i] && typeof list[i] === 'object' ? list[i] : {}) }));
+    base.teeth[n] = { ...e, ...t, furcation: { ...e.furcation, ...(t.furcation || {}) }, V: sites(t.V), L: sites(t.L) };
+  }
+  return { ...(chart || {}), date: base.date, teeth: base.teeth };
+}
+
 // Estado de la sesión de dictado: dónde está el cursor y qué se está cargando
 export function newSession(chart) {
   return { chart, mode: 'pd', step: firstStep(chart, 0), site: 0, last: null, history: [] };

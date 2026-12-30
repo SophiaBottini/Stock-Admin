@@ -1,5 +1,5 @@
 // Intérprete del periodontograma por voz: node tests/perio.test.mjs
-import { newChart, newSession, applyText, cursorOf, describeCursor, summary, tokenize } from '../src/lib/perio.js';
+import { newChart, newSession, applyText, cursorOf, describeCursor, summary, tokenize, normalizeChart } from '../src/lib/perio.js';
 let fails = 0; const ok = (n, c) => { console.log((c ? 'OK   ' : 'FAIL ') + n); if (!c) fails++; };
 let s = newSession(newChart('2026-12-30'));
 ok('arranca en 18 vestibular distal', describeCursor(s) === 'Pieza 18 · vestibular · distal');
@@ -36,5 +36,10 @@ ok('palatino 28→18: empieza por 28', full.chart.teeth[28].L.every((x) => x.pd 
 const sm = summary(s.chart);
 ok('índices', sm.sites === 9 && sm.present === 31 && sm.pd4 === 3 && sm.bopPct === 44);
 ok('tokeniza palabras', tokenize('cuatro, cinco y Seis').filter((t) => t.n !== undefined).map((t) => t.n).join() === '4,5,6');
+// periodontogramas incompletos se completan sin perder lo cargado
+const nc = normalizeChart({ date: '2026-12-01', teeth: { 16: { V: [{ pd: 5 }], mobility: 2 } } });
+ok('completa las piezas que faltan', Object.keys(nc.teeth).length === 32 && nc.teeth[11].V.length === 3);
+ok('conserva lo cargado', nc.teeth[16].V[0].pd === 5 && nc.teeth[16].V[0].bop === false && nc.teeth[16].mobility === 2 && nc.teeth[16].L.length === 3);
+ok('aguanta datos rotos', Object.keys(normalizeChart(null, '2026-01-01').teeth).length === 32 && normalizeChart({ teeth: 'x' }).teeth[18].V.length === 3);
 console.log(fails ? `${fails} fallaron` : 'Todas las pruebas pasaron');
 process.exit(fails ? 1 : 0);

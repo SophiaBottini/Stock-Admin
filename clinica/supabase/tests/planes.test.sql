@@ -8,10 +8,14 @@ begin;
 create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated', 'email', u || '@prueba.test')::text, true);
+  perform set_config('request.jwt.claim.sub', u::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  perform set_config('request.jwt.claim.email', u || '@prueba.test', true);
   perform set_config('role', 'authenticated', true);
 end $$;
 create or replace function pg_temp.as_owner() returns void language plpgsql as $$
-begin perform set_config('role', 'postgres', true); perform set_config('request.jwt.claims', '{"role":"service_role"}', true); end $$;
+begin perform set_config('role', 'postgres', true); perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform set_config('request.jwt.claim.sub', '', true); perform set_config('request.jwt.claim.role', 'service_role', true); end $$;
 -- Espera que la sentencia falle con un mensaje que contenga el texto dado
 create or replace function pg_temp.must_fail(stmt text, expect text, what text) returns void language plpgsql as $$
 begin

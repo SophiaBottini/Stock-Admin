@@ -6,7 +6,7 @@ Cada producto es un proyecto aparte en Vercel, todos desde este mismo repositori
 |---|---|---|---|---|
 | Web de Cardo (con demos y manual) | `cardo-web` | `web` | — | `cardo-software.vercel.app` |
 | Alivia (sistema de clínicas y consultorios) | `alivia-app` | `clinica` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (y `VITE_SIGNUP=0` si las altas las hacés solo vos) | `alivia-app.vercel.app` |
-| Alivia Perio (periodontograma por voz) | `alivia-perio` | `perio` | — | `alivia-perio.vercel.app` |
+| Alivia Perio (periodontograma por voz, con cuentas y suscripción) | `alivia-perio` | `perio` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` de **su propio** proyecto de Supabase | `alivia-perio.vercel.app` |
 | Percha (locales de ropa) | `percha` | `percha` | `VITE_API_URL` | `percha.vercel.app` |
 
 Para cada uno: en Vercel, **Add New → Project**, elegí el repo **Stock-Admin**, poné el **Root Directory** de la tabla, cargá las variables y tocá **Deploy**. La configuración de cada carpeta (`vercel.json`) ya está en el repo.
@@ -17,7 +17,7 @@ Hoy hay un solo proyecto (`stock-admin`) con Root Directory `stockropa/frontend`
 
 1. En `stock-admin` → **Settings → Build and Deployment → Root Directory**, cambiá `stockropa/frontend` por **`web`** y volvé a publicar. Si querés, renombralo a `cardo-web` en **Settings → General**.
 2. Creá `alivia-app` (Root Directory `clinica`) con las claves de Supabase.
-3. Creá `alivia-perio` (Root Directory `perio`).
+3. Creá `alivia-perio` (Root Directory `perio`). Para cuentas y cobro, seguí `perio/README.md` (Supabase propio y Mercado Pago).
 4. Percha, cuando su servidor esté en Railway: creá `percha` (Root Directory `percha`) con `VITE_API_URL`. Ver `percha/README.md`.
 5. Pasame las direcciones de Alivia y Alivia Perio y las cargo en la web (`web/config.js`).
 
@@ -34,7 +34,11 @@ Un solo proyecto de Supabase atiende a todos los consultorios: cada uno ve solo 
    ```
    Con eso entrás al panel en `/admin` de la dirección de Alivia.
 
-## Planes
+## Alivia Perio (estudiantes y profesionales)
+
+Tiene su propio proyecto de Supabase, separado del de los consultorios, y cobra una suscripción mensual con Mercado Pago. Planes: Gratis, Estudiante y Profesional; precios y límites en la tabla `perio_plans`. Pasos completos en `perio/README.md`.
+
+## Planes de Alivia (consultorios)
 
 | Plan | Incluye |
 |---|---|
@@ -50,6 +54,7 @@ Desde `/admin` das de alta clientes (con usuario y contraseña inicial), les cam
 En cada cambio subido, GitHub corre `.github/workflows/ci.yml`:
 - **Alivia:** pruebas de planes, alta de clientes, periodontograma y bot (`npm test` en `clinica/`), y compila el sistema y Alivia Perio.
 - **Base de datos:** arma la base completa con `todo-en-uno.sql` y corre `clinica/supabase/tests/planes.test.sql`.
+- **Base de Alivia Perio:** arma `perio/supabase/perio.sql` y corre `perio/supabase/tests/perio.test.sql` (cuentas, límites, que nadie se dé un plan sin pagar). Las pruebas del cobro con Mercado Pago van dentro de `npm test`.
 - **Percha:** compila las pantallas.
 
 Si algo falla, el cambio aparece con una cruz roja en GitHub y no conviene publicarlo.
