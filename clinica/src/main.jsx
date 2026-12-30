@@ -16,6 +16,8 @@ import Team from './pages/Team.jsx';
 import Reminders from './pages/Reminders.jsx';
 import Landing from './pages/Landing.jsx';
 import PerioApp from './pages/PerioApp.jsx';
+import PlanGate from './components/PlanGate.jsx';
+import PlatformAdmin from './pages/PlatformAdmin.jsx';
 import { Forgot, Login, NewPassword, Onboarding, Signup } from './pages/Auth.jsx';
 import './styles.css';
 
@@ -26,6 +28,8 @@ const Router = SHARE ? HashRouter : BrowserRouter;
 // Portal de clientes (VITE_PORTAL=1): se publica bajo /portal/ en la web de la empresa y arranca en el ingreso
 const PORTAL = import.meta.env.VITE_PORTAL === '1';
 const BASENAME = SHARE ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '') || undefined;
+// Alivia Perio como sitio propio (VITE_APP=perio): la herramienta en la raíz y nada más
+const PERIO_ONLY = import.meta.env.VITE_APP === 'perio';
 
 // Las pantallas son las mismas en la demo (datos de ejemplo en el navegador) y en la app real (servidor)
 const screens = [
@@ -33,19 +37,20 @@ const screens = [
   <Route key="t" path="turnos" element={<Appointments />} />,
   <Route key="p" path="pacientes" element={<Patients />} />,
   <Route key="h" path="pacientes/:id" element={<PatientRecord />} />,
-  <Route key="w" path="recordatorios" element={<Reminders />} />,
+  <Route key="w" path="recordatorios" element={<PlanGate feature="recordatorios"><Reminders /></PlanGate>} />,
   <Route key="l" path="laboratorio" element={<Labs />} />,
   <Route key="f" path="farmacia" element={<Pharmacy />} />,
   <Route key="b" path="facturacion" element={<Billing />} />,
   <Route key="r" path="reportes" element={<Reports />} />,
-  <Route key="n" path="nomenclador" element={<Nomenclador />} />,
-  <Route key="bot" path="bot" element={<Bot />} />,
+  <Route key="n" path="nomenclador" element={<PlanGate feature="nomenclador"><Nomenclador /></PlanGate>} />,
+  <Route key="bot" path="bot" element={<PlanGate feature="bot"><Bot /></PlanGate>} />,
 ];
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>
       <Router basename={BASENAME}>
+        {PERIO_ONLY ? <Routes><Route path="*" element={<PerioApp />} /></Routes> : (
         <Routes>
           <Route path="/" element={SHARE ? <Navigate to={SHARE_START} replace /> : PORTAL ? <Navigate to="/app" replace /> : <Landing />} />
           <Route path="/presentacion" element={<Landing />} />
@@ -63,6 +68,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/recuperar" element={<Forgot />} />
           <Route path="/nueva-clave" element={<NewPassword />} />
           <Route path="/bienvenida" element={<Onboarding />} />
+          <Route path="/admin" element={<PlatformAdmin />} />
           <Route path="/app" element={<RequireClinic><RemoteStoreProvider><Layout /></RemoteStoreProvider></RequireClinic>}>
             {screens}
             <Route path="equipo" element={<Team />} />
@@ -70,6 +76,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="*" element={PORTAL ? <Navigate to="/app" replace /> : <Landing />} />
         </Routes>
+        )}
       </Router>
     </AuthProvider>
   </React.StrictMode>,

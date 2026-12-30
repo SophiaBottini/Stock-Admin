@@ -53,16 +53,34 @@ Cada vez que alguien abre o modifica una historia clínica queda registrado en `
 El sistema es un **proyecto aparte de la web de la empresa**: tiene su propia dirección (por ejemplo `https://alivia-app.vercel.app`). Es uno solo para todos los clientes: **cada consultorio tiene su propio espacio**, separado de los demás, y lo crea quien lo administra.
 
 1. Creá un proyecto en [supabase.com](https://supabase.com). Elegí la región **São Paulo** (la más cercana a Argentina) y guardá la contraseña de la base.
-2. En **SQL Editor → New query**, pegá **todo** el contenido de `supabase/todo-en-uno.sql` y tocá **Run**. Es la base completa en un solo paso (junta, en orden, `schema.sql`, `recordatorios.sql`, `bot.sql`, `importacion.sql`, `odontologia.sql` y `perio.sql`). Ejecutalo una sola vez, en un proyecto nuevo. Si cambiás alguno de esos archivos, volvé a armarlo.
-3. En **Edge Functions → Deploy a new function → Via editor**, creá una función llamada **`crear-usuario`** y pegá el contenido de `supabase/functions/crear-usuario/index.ts`. Es la que deja crear usuarios con contraseña desde **Equipo**.
+2. En **SQL Editor → New query**, pegá **todo** el contenido de `supabase/todo-en-uno.sql` y tocá **Run**. Es la base completa en un solo paso (junta, en orden, `schema.sql`, `recordatorios.sql`, `bot.sql`, `importacion.sql`, `odontologia.sql`, `perio.sql` y `planes.sql`). Ejecutalo una sola vez, en un proyecto nuevo. Si cambiás alguno de esos archivos, volvé a armarlo.
+3. En **Edge Functions → Deploy a new function → Via editor**, creá una función llamada **`crear-usuario`** y pegá el contenido de `supabase/functions/crear-usuario/index.ts`. Es la que deja crear usuarios con contraseña desde **Equipo**. Creá también **`alta-cliente`** con `supabase/functions/alta-cliente/index.ts`: es la que usa tu panel de Cardo para dar de alta clientes.
 4. En **Vercel → Add New → Project**, importá este mismo repositorio otra vez y en **Root Directory** elegí **`clinica`** (la configuración ya está en `clinica/vercel.json`). En **Environment Variables** cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (Supabase, **Project Settings → API**) y tocá **Deploy**. Ponele un nombre como `alivia-app`.
 5. En Supabase, **Authentication → URL Configuration**:
    - *Site URL*: la dirección del paso 4, por ejemplo `https://alivia-app.vercel.app`
    - *Redirect URLs*: `https://alivia-app.vercel.app/bienvenida` y `https://alivia-app.vercel.app/nueva-clave`
 6. En **Authentication → Providers → Email**, dejá la confirmación por mail activada y la contraseña mínima en 8 caracteres. Para mandar mails desde tu dominio, configurá un SMTP propio en **Authentication → Emails**.
-7. En la web de la empresa, poné esa dirección en `web/config.js` (`app: 'https://alivia-app.vercel.app'`) para que aparezca el botón **Ingresar**.
+7. **Tu acceso al panel de Cardo:** registrate en la dirección del sistema con tu mail y, en el SQL Editor, corré `insert into public.platform_admins select id from auth.users where email = 'TU-MAIL';`. Desde ahí entrás a `/admin`.
+8. En la web de la empresa, poné esa dirección en `web/config.js` (`app: 'https://alivia-app.vercel.app'`) para que aparezca el botón **Ingresar**.
 
 **Cómo arranca cada consultorio:** quien lo administra entra a la dirección del sistema, toca **Creá el espacio de tu consultorio**, confirma su mail y carga el nombre y el tipo (odontología o clínica médica). Desde **Equipo** agrega a los profesionales de la agenda y crea un usuario con contraseña inicial para cada persona; en su primer ingreso, cada una elige su propia contraseña. Si preferís dar de alta vos a cada cliente, cargá `VITE_SIGNUP=0` en Vercel: se oculta ese botón y la dirección `/registro` queda solo para vos.
+
+### Planes y panel de Cardo (`/admin`)
+Cada consultorio tiene un plan y una fecha hasta la que está activo (`supabase/planes.sql`):
+- **Prueba gratis:** 14 días con todo; empieza sola cuando el consultorio se registra.
+- **Esencial:** agenda, pacientes, ficha, odontograma, estudios y equipo.
+- **Profesional:** Esencial + recordatorios por WhatsApp, periodontograma y nomenclador/liquidación.
+- **Premium (full servicios):** Profesional + bot de turnos y soporte prioritario.
+
+Lo que el plan no incluye aparece con candado y una pantalla que dice desde qué plan viene. Lo frena la base de datos, no solo la pantalla. Vencida la fecha, el consultorio ve sus datos pero no puede cargar ni cambiar nada, y arriba aparece el aviso para renovar. Durante la prueba, un aviso cuenta los días que quedan.
+
+En `/admin` (solo para usuarios de `platform_admins`) das de alta clientes con usuario y contraseña inicial y el plan elegido, cambiás plan y fecha, extendés pruebas (+14 días, +1 mes) y ves cuántos usuarios y pacientes tiene cada uno. La regla de qué incluye cada plan está en `planes.sql` (`plan_features`) y en `src/lib/plans.js`; una prueba controla que coincidan.
+
+### Pruebas
+- `npm test`: planes, alta de clientes, periodontograma y bot (sin servidor).
+- `supabase/tests/planes.test.sql`: planes y permisos en la base (`psql -f`, sobre una base con `todo-en-uno.sql`).
+- `supabase/test-security.mjs`: seguridad entre clínicas contra un proyecto de prueba de Supabase.
+GitHub corre las dos primeras en cada cambio (`.github/workflows/ci.yml`).
 
 ### Antes de cargar pacientes reales
 - Pasá el proyecto de Supabase al plan **Pro**: el gratuito se pausa si no se usa y no tiene copias de seguridad diarias.

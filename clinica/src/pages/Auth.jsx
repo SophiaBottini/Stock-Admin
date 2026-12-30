@@ -50,17 +50,18 @@ export function Login() {
   const [password, setPassword] = useState('');
   const { busy, error, run } = useSubmit();
   const back = params.get('volver')?.startsWith('/app') ? params.get('volver') : '/app';
+  const toAdmin = params.get('volver') === '/admin'; // el panel de Cardo no necesita clínica
 
   if (!configured) return <NotConfigured />;
   if (loading && !busy) return <FullScreen><div className="spinner" aria-label="Cargando" /></FullScreen>;
-  if (session && !busy) return <Navigate to={membership ? back : '/bienvenida'} replace />;
+  if (session && !busy) return <Navigate to={toAdmin ? '/admin' : membership ? back : '/bienvenida'} replace />;
 
   const submit = run(async () => {
     const { data, error: e } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (e) throw e;
     const m = await load(data.session);
     if (data.user?.user_metadata?.must_change_password) return nav('/nueva-clave', { replace: true });
-    nav(m ? back : '/bienvenida', { replace: true });
+    nav(toAdmin ? '/admin' : m ? back : '/bienvenida', { replace: true });
   });
 
   return (

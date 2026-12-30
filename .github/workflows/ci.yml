@@ -1,0 +1,61 @@
+# Pruebas automáticas: corren en cada cambio subido y en cada pull request
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  alivia:
+    name: Alivia (pruebas y compilación)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clinica
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: clinica/package-lock.json
+      - run: npm ci
+      - name: Pruebas (planes, alta de clientes, periodontograma, bot)
+        run: npm test
+      - name: Compila el sistema
+        run: VITE_PORTAL=1 npx vite build
+      - name: Compila Alivia Perio
+        run: VITE_APP=perio npx vite build --outDir dist-perio
+
+  base:
+    name: Base de datos (planes y permisos)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: supabase/postgres:17.12.0.013
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crea la base completa
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/todo-en-uno.sql
+      - name: Pruebas de planes
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f clinica/supabase/tests/planes.test.sql
+
+  percha:
+    name: Percha (compilación)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stockropa/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx vite build

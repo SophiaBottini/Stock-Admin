@@ -30,6 +30,7 @@ export default function PerioApp() {
   const [patients, setPatients] = useState(load);
   const [sel, setSel] = useState(() => patients[0]?.id);
   const [name, setName] = useState('');
+  useEffect(() => { const t = document.title; document.title = 'Alivia Perio · Periodontograma por voz'; return () => { document.title = t; }; }, []);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(patients)); } catch { /* sin espacio */ } }, [patients]);
   const current = patients.find((p) => p.id === sel) || patients[0];
   const add = (e) => {
