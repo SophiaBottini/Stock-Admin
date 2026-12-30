@@ -15,6 +15,7 @@ import { Billing, Labs, Pharmacy, Reports } from './pages/Admin.jsx';
 import Team from './pages/Team.jsx';
 import Reminders from './pages/Reminders.jsx';
 import Landing from './pages/Landing.jsx';
+import PerioApp from './pages/PerioApp.jsx';
 import { Forgot, Login, NewPassword, Onboarding, Signup } from './pages/Auth.jsx';
 import './styles.css';
 
@@ -48,6 +49,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Routes>
           <Route path="/" element={SHARE ? <Navigate to={SHARE_START} replace /> : PORTAL ? <Navigate to="/app" replace /> : <Landing />} />
           <Route path="/presentacion" element={<Landing />} />
+          <Route path="/perio" element={<PerioApp />} />
           <Route path="/demo" element={<DemoStoreProvider><Layout /></DemoStoreProvider>}>
             {screens}
             <Route path="*" element={<Today />} />

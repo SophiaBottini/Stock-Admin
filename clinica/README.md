@@ -8,6 +8,7 @@ Demo funcional (frontend) de un sistema para clínicas: agenda por profesional, 
 - `/odonto` — demo para consultorio odontológico (odontograma, plan de tratamiento y selector «Ver como profesional / recepción»).
 - `/` — en el sistema publicado (`VITE_PORTAL=1`, como en `vercel.json`) lleva al ingreso; en desarrollo muestra una página de presentación.
 - `/demo` — el sistema de demostración (datos de ejemplo guardados en el navegador).
+- `/perio` — **Alivia Perio**: periodontograma por voz como herramienta suelta (sin cuenta; los datos quedan en el navegador). En la app, el mismo periodontograma está en la ficha odontológica, pestaña «Periodontograma», y se guarda en la nube con `perio.sql`.
 - `/ingresar`, `/registro`, `/recuperar` — inicio de sesión de la app real.
 - `/bienvenida` — alta de la clínica la primera vez que alguien entra.
 - `/app` — la app real, conectada al servidor. Incluye **Equipo** para sumar profesionales y crear usuarios con contraseña.
@@ -52,7 +53,7 @@ Cada vez que alguien abre o modifica una historia clínica queda registrado en `
 El sistema es un **proyecto aparte de la web de la empresa**: tiene su propia dirección (por ejemplo `https://alivia-app.vercel.app`). Es uno solo para todos los clientes: **cada consultorio tiene su propio espacio**, separado de los demás, y lo crea quien lo administra.
 
 1. Creá un proyecto en [supabase.com](https://supabase.com). Elegí la región **São Paulo** (la más cercana a Argentina) y guardá la contraseña de la base.
-2. En **SQL Editor → New query**, pegá **todo** el contenido de `supabase/todo-en-uno.sql` y tocá **Run**. Es la base completa en un solo paso (junta, en orden, `schema.sql`, `recordatorios.sql`, `bot.sql`, `importacion.sql` y `odontologia.sql`). Ejecutalo una sola vez, en un proyecto nuevo. Si cambiás alguno de esos archivos, volvé a armarlo.
+2. En **SQL Editor → New query**, pegá **todo** el contenido de `supabase/todo-en-uno.sql` y tocá **Run**. Es la base completa en un solo paso (junta, en orden, `schema.sql`, `recordatorios.sql`, `bot.sql`, `importacion.sql`, `odontologia.sql` y `perio.sql`). Ejecutalo una sola vez, en un proyecto nuevo. Si cambiás alguno de esos archivos, volvé a armarlo.
 3. En **Edge Functions → Deploy a new function → Via editor**, creá una función llamada **`crear-usuario`** y pegá el contenido de `supabase/functions/crear-usuario/index.ts`. Es la que deja crear usuarios con contraseña desde **Equipo**.
 4. En **Vercel → Add New → Project**, importá este mismo repositorio otra vez y en **Root Directory** elegí **`clinica`** (la configuración ya está en `clinica/vercel.json`). En **Environment Variables** cargá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (Supabase, **Project Settings → API**) y tocá **Deploy**. Ponele un nombre como `alivia-app`.
 5. En Supabase, **Authentication → URL Configuration**:

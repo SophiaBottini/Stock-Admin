@@ -21,5 +21,5 @@ cd web && npx serve .
 
 - `demo/clinica/` y `demo/odontologia/`: demos de Alivia, generadas desde `clinica/` con
   `VITE_SHARE=1 VITE_SHARE_START=/odonto npx vite build --base ./ --outDir ../web/demo/odontologia`
-  (y `VITE_SHARE_START=/demo` con `--outDir ../web/demo/clinica`). Volvé a generarlas cuando cambie la app.
+  (y `VITE_SHARE_START=/demo` con `--outDir ../web/demo/clinica`, `VITE_SHARE_START=/perio` con `--outDir ../web/demo/perio`, y `VITE_CLINIC=dreyer` con `--outDir ../web/demo/dreyer`). Volvé a generarlas cuando cambie la app; la compilación borra las etiquetas `robots` y `claude:search` de cada `index.html`, así que hay que volver a ponerlas.
 - `manual/odontologia.html`: manual de usuario para consultorios odontológicos. Se puede imprimir o guardar como PDF desde el navegador.

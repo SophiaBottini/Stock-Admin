@@ -143,6 +143,9 @@ export function reducer(state, action) {
       return { ...state, prescriptions: [action.rx, ...state.prescriptions] };
     case 'SET_RX_STATUS':
       return { ...state, prescriptions: state.prescriptions.map((r) => (r.id === action.id ? { ...r, status: action.status } : r)) };
+    // Periodontograma: la lista de exámenes del paciente
+    case 'SET_PERIO':
+      return { ...state, patients: state.patients.map((p) => (p.id === action.patientId ? { ...p, perios: action.perios } : p)) };
     // Odontograma: cambia una cara o el estado de toda la pieza
     case 'SET_TOOTH':
       return {
