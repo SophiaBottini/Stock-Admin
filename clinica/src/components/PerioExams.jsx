@@ -7,15 +7,24 @@ import { uid } from '../store.jsx';
 const fmt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
 
 // Lista de periodontogramas de un paciente: elegir fecha, crear uno nuevo y ver la evolución
-export default function PerioExams({ exams = [], onChange, title, today }) {
+// canHistory=false: un solo examen por paciente (onLimit avisa); onPrint reemplaza la impresión; printHeader va arriba al imprimir
+export default function PerioExams({ exams = [], onChange, title, today, canHistory = true, onLimit, onPrint, printHeader }) {
   const [sel, setSel] = useState(exams[0]?.id || null);
   const timer = useRef(null); const pending = useRef(null);
   const list = exams;
   const current = list.find((e) => e.id === sel) || list[0];
   // Guarda con una pequeña demora para no mandar un cambio por cada número dictado
   const save = (next) => { pending.current = next; clearTimeout(timer.current); timer.current = setTimeout(() => { onChange(pending.current); pending.current = null; }, 700); };
-  useEffect(() => () => { clearTimeout(timer.current); if (pending.current) onChange(pending.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const changeRef = useRef(onChange); changeRef.current = onChange;
+  const flush = () => { clearTimeout(timer.current); if (pending.current) { const p = pending.current; pending.current = null; changeRef.current(p); } };
+  useEffect(() => {
+    // Si se cierra o se oculta la pestaña, se guarda lo último dictado sin esperar
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', onHide);
+    return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onHide); flush(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const create = () => {
+    if (!canHistory && list.length >= 1) { onLimit?.('historial'); return; }
     const ex = { id: uid(), date: today || new Date().toISOString().slice(0, 10), chart: newChart(today) };
     // Las piezas ausentes y los implantes del último examen se copian al nuevo
     if (list[0]) for (const [n, t] of Object.entries(list[0].chart.teeth)) { ex.chart.teeth[n].absent = t.absent; ex.chart.teeth[n].implant = t.implant; }
@@ -49,7 +58,8 @@ export default function PerioExams({ exams = [], onChange, title, today }) {
   }
   return (
     <>
-      <Periodontogram key={current.id} chart={current.chart} header={header}
+      {printHeader && <div className="perio-print-head">{printHeader}</div>}
+      <Periodontogram key={current.id} chart={current.chart} header={header} onPrint={onPrint}
         onChange={(chart) => save(list.map((e) => (e.id === current.id ? { ...e, chart } : e)))} />
       {list.length > 1 && (
         <section className="card card-pad perio-evo">

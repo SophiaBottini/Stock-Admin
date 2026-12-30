@@ -226,7 +226,7 @@ const HELP = [
   ['margen · profundidad', 'cambia qué se carga (margen: menos 2 si cubre la unión)'],
 ];
 
-export default function Periodontogram({ chart, onChange, header }) {
+export default function Periodontogram({ chart, onChange, header, onPrint }) {
   const [session, setSessionRaw] = useState(() => newSession(chart));
   const latest = useRef(session);
   const [log, setLog] = useState([]);
@@ -268,7 +268,7 @@ export default function Periodontogram({ chart, onChange, header }) {
           <div className="perio-now"><small>Ahora</small><strong>{describeCursor(session)}</strong></div>
           <div className="spacer" />
           <button type="button" className="btn btn-sm" onClick={() => setHelp((h) => !h)}>Comandos</button>
-          <button type="button" className="btn btn-sm" onClick={() => window.print()}><Icon name="printer" size={13} /> Imprimir o PDF</button>
+          <button type="button" className="btn btn-sm" onClick={onPrint || (() => window.print())}><Icon name="printer" size={13} /> Imprimir o PDF</button>
         </div>
         {mic.error && <p className="form-error">{mic.error}</p>}
         <form className="perio-type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { run(typed); setTyped(''); } boxRef.current?.focus(); }}>
