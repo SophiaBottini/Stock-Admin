@@ -41,6 +41,8 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
+      - name: Prepara la base de pruebas
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/tests/ci-prelude.sql
       - name: Crea la base completa
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/todo-en-uno.sql
       - name: Pruebas de planes
@@ -60,6 +62,8 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
+      - name: Prepara la base de pruebas
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f clinica/supabase/tests/ci-prelude.sql
       - name: Crea la base de Alivia Perio
         run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f perio/supabase/perio.sql
       - name: Pruebas de cuentas y planes

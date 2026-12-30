@@ -7,10 +7,13 @@ begin;
 create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', u::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
   perform set_config('role', 'authenticated', true);
 end $$;
 create or replace function pg_temp.as_server() returns void language plpgsql as $$
-begin perform set_config('role', 'postgres', true); perform set_config('request.jwt.claims', '{"role":"service_role"}', true); end $$;
+begin perform set_config('role', 'postgres', true); perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform set_config('request.jwt.claim.sub', '', true); perform set_config('request.jwt.claim.role', 'service_role', true); end $$;
 create or replace function pg_temp.must_fail(stmt text, expect text, what text) returns void language plpgsql as $$
 begin
   execute stmt;
@@ -92,7 +95,7 @@ select pg_temp.check(public.perio_me()->>'effective_plan' = 'estudiante', 'cobro
 
 -- 7. Sin sesión no se lee nada salvo los planes
 select pg_temp.as_server();
-select set_config('role', 'anon', true); select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('role', 'anon', true); select set_config('request.jwt.claims', '{"role":"anon"}', true); select set_config('request.jwt.claim.sub', '', true);
 select pg_temp.check((select count(*) from public.perio_plans) = 3, 'los planes se ven sin cuenta');
 select pg_temp.must_fail('select count(*) from public.perio_patients', 'permission denied', 'sin sesión no ve pacientes');
 select pg_temp.must_fail('select public.perio_me()', 'permission denied', 'sin sesión no hay cuenta');

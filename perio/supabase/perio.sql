@@ -197,12 +197,14 @@ create policy perio_exams_own on public.perio_exams for all to authenticated
   with check (user_id = (select auth.uid())
     and exists (select 1 from public.perio_patients p where p.id = patient_id and p.user_id = (select auth.uid())));
 
-revoke all on public.perio_accounts, public.perio_payments from anon, authenticated;
+-- Supabase da permisos por defecto a anon y authenticated: se sacan todos y se dan solo los necesarios
+revoke all on public.perio_accounts, public.perio_payments, public.perio_plans, public.perio_patients, public.perio_exams from anon, authenticated;
 grant select on public.perio_accounts, public.perio_payments to authenticated;
 grant select on public.perio_plans to anon, authenticated;
 grant select, insert, update, delete on public.perio_patients, public.perio_exams to authenticated;
 
 revoke execute on function public.perio_me(), public.perio_update_profile(text, text, text, text),
-  public.perio_effective_plan(uuid), public.perio_has(uuid, text) from public, anon;
+  public.perio_effective_plan(uuid), public.perio_has(uuid, text),
+  public.perio_guard_patient(), public.perio_guard_exam(), public.perio_touch() from public, anon, authenticated;
 grant execute on function public.perio_me(), public.perio_update_profile(text, text, text, text) to authenticated;
 grant execute on function public.perio_effective_plan(uuid), public.perio_has(uuid, text) to service_role;
